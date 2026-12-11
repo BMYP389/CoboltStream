@@ -22,7 +22,40 @@ const light = {
   faint: '#5B6573',
   header: 'rgba(243, 244, 246, 0.88)',
   ring: 'rgba(15, 23, 42, 0.07)',
-  shade: 'rgba(15, 23, 42, 0.05)'
+  shade: 'rgba(15, 23, 42, 0.05)',
+  player: {
+    bar: 'rgba(243, 244, 246, 0.96)',
+    border: 'rgba(15, 23, 42, 0.10)',
+    shadow: '0 -4px 24px rgba(15, 23, 42, 0.08)',
+    title: '#0F172A',
+    muted: '#64748B',
+    icon: '#475569',
+    track: '#CBD5E1',
+    accent: '#0047AB'
+  }
+};
+
+// Dark theme colours, in the same shape as the light ones above.
+const dark = {
+  page: '#0B0B0F',
+  panel: '#141418',
+  raised: '#1B1B20',
+  raisedHover: '#26262E',
+  line: 'rgba(255, 255, 255, 0.10)',
+  lineStrong: '#33333C',
+  text: '#F5F5F7',
+  fieldText: '#F8FAFC',
+  player: {
+    bar: 'rgba(20, 20, 24, 0.92)',
+    border: 'rgba(255, 255, 255, 0.08)',
+    shadow: '0 -4px 28px rgba(0, 0, 0, 0.45)',
+    title: '#F1F5F9',
+    muted: '#94A3B8',
+    icon: '#CBD5E1',
+    track: '#1E293B',
+    accent: '#3B82F6',
+    scroll: '#1E3A8A'
+  }
 };
 
 module.exports = {
@@ -46,7 +79,8 @@ module.exports = {
           800: '#00265C',
           900: '#00183D'
         },
-        light
+        light,
+        dark
       }
     }
   }
