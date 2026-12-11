@@ -2175,6 +2175,7 @@
 
     function saveResumePoint(force) {
       if (!currentTrackId || resumePending) return;
+      if (!isPlaying && currentTime < 1) return;
       const now = Date.now();
       if (!force && now - lastResumeSave < 5000) return;
       lastResumeSave = now;
