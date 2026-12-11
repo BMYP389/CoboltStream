@@ -280,8 +280,8 @@
               <div class="w-12 h-12 rounded-2xl bg-cobalt-50 dark:bg-cobalt-500/20 text-cobalt-600 dark:text-cobalt-300 flex items-center justify-center mx-auto mb-3">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" class="lucide lucide-users w-6 h-6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
               </div>
-              <p id="emptyVariousTitle" class="text-sm font-semibold text-slate-800 dark:text-slate-100">No Various Artists tracks uploaded yet</p>
-              <p id="emptyVariousDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Switch Publish To → Various Artists in Upload &amp; Host to add tracks here.</p>
+              <p id="emptyVariousTitle" class="text-sm font-semibold text-slate-800 dark:text-slate-100">No Various Artists tracks yet</p>
+              <p id="emptyVariousDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Check back soon for guest and featured music.</p>
               <div class="mt-4 flex items-center justify-center gap-2">
                 <button type="button" id="emptyVariousUploadBtn" class="px-4 py-2 rounded-full text-xs font-semibold bg-cobalt-600 text-white hover:bg-cobalt-700 transition-colors">
                   Upload to Various Artists
@@ -838,6 +838,14 @@
   <script>
     const PUBLIC_LISTENER_ONLY = true;
 
+    // ==================== SAFE DOM HELPERS ====================
+    // An exported listener page has no admin controls, so a lookup can miss.
+    const byId = (id) => document.getElementById(id);
+    const on = (id, event, fn, opts) => {
+      const el = byId(id);
+      if (el) el.addEventListener(event, fn, opts);
+    };
+
     // ==================== ASSETS & INITIAL DATA ====================
     const COVERS = [
       'data:image/jpeg;base64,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',
@@ -1033,40 +1041,6 @@
         return COVERS[idx] || COVERS[0];
       }
       return cover;
-    }
-
-    function compressCoverDataUrl(dataUrl, maxSize = 400, quality = 0.80) {
-      if (!dataUrl || typeof dataUrl !== 'string') return Promise.resolve('preset:0');
-      const presetIdx = COVERS.indexOf(dataUrl);
-      if (presetIdx !== -1) return Promise.resolve('preset:' + presetIdx);
-      if (!dataUrl.startsWith('data:image/')) {
-        return Promise.resolve(dataUrl);
-      }
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          const longest = Math.max(img.width || 1, img.height || 1);
-          if (longest <= maxSize) {
-            resolve(dataUrl);
-            return;
-          }
-          const scale = maxSize / longest;
-          const w = Math.max(1, Math.round(img.width * scale));
-          const h = Math.max(1, Math.round(img.height * scale));
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          try {
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          } catch (e) {
-            resolve(dataUrl);
-          }
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-      });
     }
 
     // ==================== AUDIO ENGINE (HTML5 + WEB AUDIO SYNTH) ====================
@@ -1319,7 +1293,7 @@
       renderPlaylists();
       renderSidebarPlaylists();
       renderPlayerBar();
-      renderPresetCovers();
+      if (typeof renderPresetCovers === 'function') renderPresetCovers();
       updateModeUI();
       if (window.lucide) lucide.createIcons();
     }
@@ -1330,8 +1304,7 @@
       document.getElementById('heroTrackCount').textContent = `${state.tracks.length} track${state.tracks.length === 1 ? '' : 's'}`;
 
 
-      const slug = state.profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'artist';
-      document.getElementById('shareUrlInput').value = (window.location.protocol === 'https:' || window.location.protocol === 'http:') ? window.location.href : `https://bmyp389.github.io/CoboltStream/?artist=${slug}`;
+      if (typeof updateShareUrlField === 'function') updateShareUrlField();
     }
 
     function renderAlbums() {
@@ -1448,13 +1421,15 @@
           const isListener = !artistMode || PUBLIC_LISTENER_ONLY;
           emptyTitle.textContent = isListener ? 'No tracks available yet' : 'No tracks uploaded yet';
           emptyDesc.textContent = isListener ? 'Check back soon for new music.' : 'Upload your MP3/WAV files or paste public HTTPS audio links to start streaming.';
-          emptyUploadBtn.classList.toggle('hidden', isListener);
-          emptyUploadBtn.style.display = isListener ? 'none' : '';
+          if (emptyUploadBtn) {
+            emptyUploadBtn.classList.toggle('hidden', isListener);
+            emptyUploadBtn.style.display = isListener ? 'none' : '';
+          }
           resetBtn.classList.add('hidden');
         } else {
           emptyTitle.textContent = 'No matching tracks found';
           emptyDesc.textContent = 'Try clearing your search or genre filter.';
-          emptyUploadBtn.classList.add('hidden');
+          if (emptyUploadBtn) emptyUploadBtn.classList.add('hidden');
           resetBtn.classList.remove('hidden');
         }
         return;
@@ -1515,7 +1490,7 @@
           else if (action === 'like') toggleLike(id);
           else if (action === 'share') shareTrack(id);
           else if (action === 'add-playlist') openAddToPlaylistModal(id);
-          else if (action === 'edit') openEditTrackModal(id);
+          else if (action === 'edit' && typeof openEditTrackModal === 'function') openEditTrackModal(id);
         });
       });
 
@@ -1782,13 +1757,15 @@
           const isListener = !artistMode || PUBLIC_LISTENER_ONLY;
           emptyTitle.textContent = isListener ? 'No Various Artists tracks yet' : 'No Various Artists tracks uploaded yet';
           emptyDesc.textContent = isListener ? 'Check back soon for guest and featured music.' : 'Switch Publish To → Various Artists in Upload & Host to add tracks here.';
-          emptyUploadBtn.classList.toggle('hidden', isListener);
-          emptyUploadBtn.style.display = isListener ? 'none' : '';
+          if (emptyUploadBtn) {
+            emptyUploadBtn.classList.toggle('hidden', isListener);
+            emptyUploadBtn.style.display = isListener ? 'none' : '';
+          }
           resetBtn.classList.add('hidden');
         } else {
           emptyTitle.textContent = 'No matching tracks found';
           emptyDesc.textContent = 'Try clearing your search or genre filter.';
-          emptyUploadBtn.classList.add('hidden');
+          if (emptyUploadBtn) emptyUploadBtn.classList.add('hidden');
           resetBtn.classList.remove('hidden');
         }
         if (window.lucide) lucide.createIcons();
@@ -1839,7 +1816,7 @@
           else if (action === 'like') toggleLike(id);
           else if (action === 'share') shareTrack(id);
           else if (action === 'add-playlist') openAddToPlaylistModal(id);
-          else if (action === 'edit') openEditTrackModal(id);
+          else if (action === 'edit' && typeof openEditTrackModal === 'function') openEditTrackModal(id);
         });
       });
       if (window.lucide) lucide.createIcons();
@@ -1985,22 +1962,6 @@
       }
     }
 
-    function renderPresetCovers() {
-      const container = document.getElementById('presetCoverPicker');
-      container.innerHTML = COVERS.map(c => `
-        <button type="button" data-cover="${c}" class="preset-cover-btn w-12 h-12 rounded-xl overflow-hidden border-2 transition-all ${selectedPresetCover === c ? 'border-cobalt-600 ring-2 ring-cobalt-600/25 scale-105' : 'border-slate-200 dark:border-dark-line opacity-75 hover:opacity-100'}">
-          <img src="${c}" alt="Preset cover" class="w-full h-full object-cover" />
-        </button>
-      `).join('');
-
-      container.querySelectorAll('.preset-cover-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedPresetCover = btn.getAttribute('data-cover');
-          renderPresetCovers();
-        });
-      });
-    }
-
     function renderQueue() {
       const list = document.getElementById('queueList');
       const pool = getActiveTrackPool();
@@ -2051,61 +2012,52 @@
     }
 
     function updateModeUI() {
-      const badge = document.getElementById('modeBadge');
-      const label = document.getElementById('toggleModeLabel');
-      const mobBtn = document.getElementById('mobileModeBtn');
-      const uploadNav = document.getElementById('navUploadBtn');
-      const mobUploadNav = document.getElementById('mobileNavUploadBtn');
-      const shareNav = document.getElementById('navShareBtn');
-      const mobShareNav = document.getElementById('mobileNavShareBtn');
-      const headerUpload = document.getElementById('headerUploadBtn');
-      const editProfile = document.getElementById('editProfileBtn');
-      const modeCard = document.getElementById('modeSwitcherCard');
-      const createPlPageBtn = document.getElementById('createPlaylistPageBtn');
-      const publishExportCard = document.getElementById('publishExportCard');
-      const publishVariousCard = document.getElementById('publishVariousCard');
-      const brandSub = document.getElementById('brandSubtitle');
+      const setDisp = (id, value) => { const el = byId(id); if (el) el.style.display = value; };
+      const setText = (id, value) => { const el = byId(id); if (el) el.textContent = value; };
+      const headerUpload = byId('headerUploadBtn');
+      const setHeaderUpload = (visible) => {
+        if (!headerUpload) return;
+        headerUpload.classList.toggle('sm:inline-flex', visible);
+        headerUpload.style.display = visible ? '' : 'none';
+      };
 
       if (PUBLIC_LISTENER_ONLY) {
         artistMode = false;
-        modeCard.style.display = 'none';
-        mobBtn.style.display = 'none';
-        shareNav.style.display = 'none';
-        mobShareNav.style.display = 'none';
-        if (createPlPageBtn) createPlPageBtn.style.display = '';
-        if (publishExportCard) publishExportCard.style.display = 'none';
-        if (publishVariousCard) publishVariousCard.style.display = 'none';
-        headerUpload.classList.remove('sm:inline-flex');
-        headerUpload.style.display = 'none';
-        brandSub.textContent = 'Official Streaming Platform';
+        setDisp('modeSwitcherCard', 'none');
+        setDisp('mobileModeBtn', 'none');
+        setDisp('navShareBtn', 'none');
+        setDisp('mobileNavShareBtn', 'none');
+        setDisp('createPlaylistPageBtn', '');
+        setDisp('publishExportCard', 'none');
+        setDisp('publishVariousCard', 'none');
+        setHeaderUpload(false);
+        setText('brandSubtitle', 'Official Streaming Platform');
       }
 
       if (artistMode) {
-        badge.textContent = 'Artist';
-        mobBtn.textContent = 'Artist';
-        label.textContent = 'Switch to Listener View';
-        uploadNav.style.display = '';
-        mobUploadNav.style.display = '';
-        shareNav.style.display = '';
-        mobShareNav.style.display = '';
-        if (publishExportCard) publishExportCard.style.display = '';
-        if (publishVariousCard) publishVariousCard.style.display = '';
-        headerUpload.classList.add('sm:inline-flex');
-        headerUpload.style.display = '';
-        editProfile.style.display = '';
+        setText('modeBadge', 'Artist');
+        setText('mobileModeBtn', 'Artist');
+        setText('toggleModeLabel', 'Switch to Listener View');
+        setDisp('navUploadBtn', '');
+        setDisp('mobileNavUploadBtn', '');
+        setDisp('navShareBtn', '');
+        setDisp('mobileNavShareBtn', '');
+        setDisp('publishExportCard', '');
+        setDisp('publishVariousCard', '');
+        setHeaderUpload(true);
+        setDisp('editProfileBtn', '');
       } else {
-        badge.textContent = 'Listener';
-        mobBtn.textContent = 'Listener';
-        label.textContent = 'Switch to Artist Studio';
-        uploadNav.style.display = 'none';
-        mobUploadNav.style.display = 'none';
-        shareNav.style.display = 'none';
-        mobShareNav.style.display = 'none';
-        if (publishExportCard) publishExportCard.style.display = 'none';
-        if (publishVariousCard) publishVariousCard.style.display = 'none';
-        headerUpload.classList.remove('sm:inline-flex');
-        headerUpload.style.display = 'none';
-        editProfile.style.display = 'none';
+        setText('modeBadge', 'Listener');
+        setText('mobileModeBtn', 'Listener');
+        setText('toggleModeLabel', 'Switch to Artist Studio');
+        setDisp('navUploadBtn', 'none');
+        setDisp('mobileNavUploadBtn', 'none');
+        setDisp('navShareBtn', 'none');
+        setDisp('mobileNavShareBtn', 'none');
+        setDisp('publishExportCard', 'none');
+        setDisp('publishVariousCard', 'none');
+        setHeaderUpload(false);
+        setDisp('editProfileBtn', 'none');
         if (currentView === 'upload' || currentView === 'share') {
           switchView('home');
         }
@@ -2151,18 +2103,6 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast(missingUrls > 0 ? `Downloaded ${safeName}.m3u (some tracks lack public URLs)` : `Downloaded ${safeName}.m3u`);
-    }
-
-    function openEditTrackModal(trackId) {
-      const track = findTrackById(trackId);
-      if (!track) return;
-      editingTrackId = trackId;
-      document.getElementById('editTrackTitleInput').value = track.title || '';
-      document.getElementById('editTrackArtistInput').value = track.artist || '';
-      document.getElementById('editTrackAlbumInput').value = track.album || '';
-      document.getElementById('editTrackGenreInput').value = track.genre || '';
-      document.getElementById('editTrackUrlInput').value = (track.audioUrl && track.audioUrl.startsWith('http')) ? track.audioUrl : '';
-      openModal('editTrackModal');
     }
 
     function openAddToPlaylistModal(trackId) {
@@ -2229,28 +2169,11 @@
       btn.addEventListener('click', () => closeModal(btn.getAttribute('data-modal')));
     });
 
-    document.getElementById('toggleModeBtn').addEventListener('click', () => {
-      artistMode = !artistMode;
-      updateModeUI();
-      renderTracks();
-      renderVarious();
-      showToast(artistMode ? 'Artist Studio enabled' : 'Previewing Listener View');
-    });
-
-    document.getElementById('mobileModeBtn').addEventListener('click', () => {
-      artistMode = !artistMode;
-      updateModeUI();
-      renderTracks();
-      renderVarious();
-    });
-
-    document.getElementById('headerUploadBtn').addEventListener('click', () => switchView('upload'));
-    document.getElementById('emptyUploadBtn').addEventListener('click', () => switchView('upload'));
     document.getElementById('headerShareBtn').addEventListener('click', () => {
       if (!artistMode || PUBLIC_LISTENER_ONLY) {
         const link = (window.location.protocol === 'https:' || window.location.protocol === 'http:')
           ? window.location.href
-          : document.getElementById('shareUrlInput').value;
+          : (document.getElementById('shareUrlInput')?.value || window.location.href);
         copyText(link, 'Share link');
       } else {
         switchView('share');
@@ -2294,63 +2217,6 @@
     });
 
 
-
-    // Edit Profile
-    document.getElementById('editProfileBtn').addEventListener('click', () => {
-      document.getElementById('profileNameInput').value = state.profile.name;
-      document.getElementById('profileBioInput').value = state.profile.bio;
-      openModal('profileModal');
-    });
-    document.getElementById('editTrackForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const track = findTrackById(editingTrackId);
-      if (!track) return;
-      track.title = document.getElementById('editTrackTitleInput').value.trim() || track.title;
-      const editedArtist = document.getElementById('editTrackArtistInput').value.trim();
-      if (editedArtist) track.artist = editedArtist;
-      track.album = document.getElementById('editTrackAlbumInput').value.trim() || 'Singles';
-      track.genre = document.getElementById('editTrackGenreInput').value.trim() || 'Music';
-      const newUrl = document.getElementById('editTrackUrlInput').value.trim();
-      if (newUrl && (newUrl.startsWith('https://') || newUrl.startsWith('http://'))) {
-        track.audioType = 'url';
-        track.audioUrl = newUrl;
-      }
-      saveState();
-      saveVariousState();
-      renderAll();
-      closeModal('editTrackModal');
-      showToast(`Updated "${track.title}"`);
-    });
-
-    document.getElementById('deleteTrackModalBtn').addEventListener('click', () => {
-      if (!editingTrackId) return;
-      state.tracks = state.tracks.filter(t => t.id !== editingTrackId);
-      variousState.tracks = variousState.tracks.filter(t => t.id !== editingTrackId);
-      state.playlists.forEach(pl => {
-        pl.trackIds = pl.trackIds.filter(id => id !== editingTrackId);
-      });
-      if (currentTrackId === editingTrackId) {
-        pausePlayback();
-        currentTrackId = state.tracks[0]?.id || null;
-      }
-      saveState();
-      saveVariousState();
-      renderAll();
-      closeModal('editTrackModal');
-      showToast('Track deleted');
-    });
-
-    document.getElementById('profileForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.profile.name = document.getElementById('profileNameInput').value.trim() || 'Your Studio';
-      state.profile.bio = document.getElementById('profileBioInput').value.trim();
-      saveState();
-      renderHeroStats();
-      renderTracks();
-      renderPlayerBar();
-      closeModal('profileModal');
-      showToast('Profile updated');
-    });
 
     // Create Playlist
     const openNewPlaylist = () => {
@@ -2465,78 +2331,6 @@
       openModal('queueModal');
     });
 
-    // Upload Form Logic
-    document.getElementById('uploadTrackForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = document.getElementById('trackTitleInput').value.trim();
-      const artist = document.getElementById('trackArtistInput').value.trim();
-      if (!title || !artist) return;
-
-      const album = document.getElementById('trackAlbumInput').value.trim() || 'Singles 2026';
-      const genre = document.getElementById('trackGenreInput').value;
-
-      const presetIdx = COVERS.indexOf(selectedPresetCover);
-      let cover = presetIdx !== -1 ? 'preset:' + presetIdx : selectedPresetCover;
-      const coverFile = document.getElementById('coverFileInput').files[0];
-      if (coverFile) {
-        const rawCover = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.readAsDataURL(coverFile);
-        });
-        cover = await compressCoverDataUrl(rawCover);
-      }
-
-      let audioType = 'synth';
-      let audioUrl = null;
-      let duration = 180;
-
-      const urlVal = document.getElementById('audioUrlInput').value.trim();
-      if (urlVal && urlVal.startsWith('https://')) {
-        audioType = 'url';
-        audioUrl = urlVal;
-      }
-
-      const newTrack = {
-        id: 'trk-' + Date.now(),
-        title,
-        artist,
-        album,
-        genre,
-        duration,
-        plays: 0,
-        liked: false,
-        cover,
-        audioType,
-        audioUrl,
-        synthPreset: FALLBACK_SYNTH_PRESET
-      };
-
-      if (uploadTarget === 'various') {
-        variousState.tracks.unshift(newTrack);
-        saveVariousState();
-      } else if (uploadTarget === 'submit') {
-        submitState.tracks.unshift(newTrack);
-      } else {
-        state.tracks.unshift(newTrack);
-        saveState();
-      }
-
-      // Reset form
-      e.target.reset();
-
-      renderAll();
-      switchView(uploadTarget === 'various' ? 'various' : 'home');
-      showToast(`"${title}" published to ${uploadTarget === 'various' ? 'Various Artists' : 'I AM P389'}!`);
-    });
-
-    // Share & Export
-    document.getElementById('copyShareUrlBtn').addEventListener('click', () => {
-      copyText(document.getElementById('shareUrlInput').value, 'Artist link');
-    });
-    document.getElementById('copyEmbedBtn').addEventListener('click', () => {
-      copyText(document.getElementById('embedCodeInput').value, 'Embed code');
-    });
     let tailwindCssPromise = null;
     function ensureTailwindCss() {
       // An exported copy already carries the stylesheet inline.
@@ -2561,90 +2355,11 @@
       try { return JSON.parse(el.textContent); } catch (e) { return null; }
     }
 
-    let lucideInlinePromise = null;
-    function ensureLucideInline() {
-      if (window.__lucideInline) return Promise.resolve(window.__lucideInline);
-      if (!lucideInlinePromise) {
-        lucideInlinePromise = fetch('https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js')
-          .then(r => (r.ok ? r.text() : ''))
-          .then(t => { if (t) window.__lucideInline = t; return t || ''; })
-          .catch(() => '');
-      }
-      return lucideInlinePromise;
-    }
-
-    async function buildCleanExportHtml(listenerOnly) {
-      const css = await ensureTailwindCss();
-      const clone = document.documentElement.cloneNode(true);
-      const cssLink = clone.querySelector('link[href="assets/tailwind.css"]');
-      if (cssLink && css) {
-        const styleEl = document.createElement('style');
-        styleEl.id = 'tailwindCssInline';
-        styleEl.textContent = css;
-        cssLink.replaceWith(styleEl);
-      }
-      ['tracksList', 'albumsGrid', 'playlistsGrid', 'sidebarPlaylistsList', 'genreFilters', 'presetCoverPicker', 'queueList'].forEach(id => {
-        const el = clone.querySelector('#' + id);
-        if (el) el.innerHTML = '';
-      });
-      // Strip any third-party scripts or extension elements injected into the live DOM
-      clone.querySelectorAll('script').forEach(sc => {
-        const src = sc.getAttribute('src') || '';
-        const text = sc.textContent || '';
-        const isAppScript = src.includes('cdn.tailwindcss.com') || src.includes('unpkg.com/lucide') || text.includes('tailwind.config') || text.includes('PUBLIC_LISTENER_ONLY');
-        if (!isAppScript) sc.remove();
-      });
-      // Embed the icon library, the catalog and the playlist data so the file works offline
-      const lucideSrc = await ensureLucideInline();
-      const cloneIcons = clone.querySelector('script[src*="unpkg.com/lucide"]');
-      if (cloneIcons && lucideSrc) {
-        const inlineIcons = document.createElement('script');
-        inlineIcons.textContent = lucideSrc;
-        cloneIcons.replaceWith(inlineIcons);
-      }
-      const exportBody = clone.querySelector('body');
-      if (exportBody) {
-        const catalogTag = document.createElement('script');
-        catalogTag.type = 'application/json';
-        catalogTag.id = 'embeddedCatalog';
-        catalogTag.textContent = JSON.stringify(state).replace(/</g, '\\u003c');
-        const variousTag = document.createElement('script');
-        variousTag.type = 'application/json';
-        variousTag.id = 'embeddedVarious';
-        variousTag.textContent = JSON.stringify(variousState).replace(/</g, '\\u003c');
-        const idsTag = document.createElement('script');
-        idsTag.type = 'application/json';
-        idsTag.id = 'embeddedShareIds';
-        idsTag.textContent = JSON.stringify({ ids: sharePageIds ? [...sharePageIds] : [] });
-        exportBody.insertBefore(idsTag, exportBody.firstChild);
-        exportBody.insertBefore(variousTag, exportBody.firstChild);
-        exportBody.insertBefore(catalogTag, exportBody.firstChild);
-      }
-      let html = '<!DOCTYPE html>\n' + clone.outerHTML;
-      if (listenerOnly) {
-        html = html.replace('const PUBLIC_LISTENER_ONLY = false;', 'const PUBLIC_LISTENER_ONLY = true;');
-      }
-      return html;
-    }
-
-    function setUploadTarget(target) {
-      uploadTarget = target;
-      const activeCls = 'py-2 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-dark-raised text-cobalt-600 dark:text-cobalt-300 shadow-sm transition-all';
-      const idleCls = 'py-2 px-3 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
-      document.getElementById('destTabMain').className = target === 'main' ? activeCls : idleCls;
-      document.getElementById('destTabVarious').className = target === 'various' ? activeCls : idleCls;
-    }
-    document.getElementById('destTabMain').addEventListener('click', () => setUploadTarget('main'));
-    document.getElementById('destTabVarious').addEventListener('click', () => setUploadTarget('various'));
     document.getElementById('variousPlayAllBtn').addEventListener('click', () => {
       if (variousState.tracks.length > 0) {
         currentTrackId = null;
         playTrackById(variousState.tracks[0].id);
       }
-    });
-    document.getElementById('emptyVariousUploadBtn').addEventListener('click', () => {
-      setUploadTarget('various');
-      switchView('upload');
     });
     document.getElementById('resetVariousFiltersBtn').addEventListener('click', () => {
       searchQuery = '';
@@ -2656,126 +2371,6 @@
 
     document.getElementById('copySubmissionEmailBtn').addEventListener('click', () => {
       copyText('cobolt.stream.au@gmail.com', 'Submission email');
-    });
-
-    document.getElementById('exportVariousBtn').addEventListener('click', async () => {
-      variousState.tracks = await Promise.all(variousState.tracks.map(async (t) => ({
-        ...t,
-        cover: await compressCoverDataUrl(t.cover)
-      })));
-      saveVariousState();
-      const dataStr = JSON.stringify(variousState, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'various-artists.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Exported various-artists.json');
-    });
-
-    document.getElementById('importVariousInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (parsed && Array.isArray(parsed.tracks)) {
-            parsed.tracks = await Promise.all(parsed.tracks.map(async (t) => ({
-              ...t,
-              cover: await compressCoverDataUrl(t.cover)
-            })));
-            variousState = parsed;
-            saveVariousState();
-            renderAll();
-            showToast('various-artists.json imported & optimized!');
-          } else {
-            showToast('Invalid various-artists.json');
-          }
-        } catch (err) {
-          showToast('Could not parse JSON file');
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById('exportPublicHtmlBtn').addEventListener('click', async () => {
-      const html = await buildCleanExportHtml(true);
-      if (!window.__tailwindCss) showToast('Styles could not be embedded in the export');
-      const blob = new Blob([html], { type: 'text/html' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Downloaded Listener-Only index.html');
-    });
-
-    document.getElementById('exportStudioHtmlBtn').addEventListener('click', async () => {
-      const html = await buildCleanExportHtml(false);
-      if (!window.__tailwindCss) showToast('Styles could not be embedded in the export');
-      const blob = new Blob([html], { type: 'text/html' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'studio.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Downloaded Artist Studio (studio.html)');
-    });
-
-    document.getElementById('exportCatalogBtn').addEventListener('click', async () => {
-      const optimizedTracks = await Promise.all(state.tracks.map(async (t) => ({
-        ...t,
-        cover: await compressCoverDataUrl(t.cover)
-      })));
-      state.tracks = optimizedTracks;
-      saveState();
-      const dataStr = JSON.stringify(state, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'catalog.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Exported catalog.json');
-    });
-    document.getElementById('importCatalogInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (parsed && Array.isArray(parsed.tracks)) {
-            parsed.tracks = await Promise.all(parsed.tracks.map(async (t) => ({
-              ...t,
-              cover: await compressCoverDataUrl(t.cover)
-            })));
-            state = parsed;
-            saveState();
-            renderAll();
-            showToast('Catalog imported & optimized!');
-          } else {
-            showToast('Invalid catalog JSON');
-          }
-        } catch (err) {
-          showToast('Could not parse JSON file');
-        }
-      };
-      reader.readAsText(file);
     });
 
     async function loadHostedCatalog() {
@@ -3038,6 +2633,467 @@
     });
     window.addEventListener('pagehide', () => saveResumePoint(true));
     loadHostedCatalog();
+  </script>
+
+  <script id="adminScript" data-admin="true">
+    // ==================== ADMIN PANEL ====================
+    // Upload, share, export, import, profile and edit handlers.
+    // The listener export deletes this whole block.
+    function updateShareUrlField() {
+      const shareUrlField = byId('shareUrlInput');
+      if (!shareUrlField) return;
+      const slug = state.profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'artist';
+      shareUrlField.value = (window.location.protocol === 'https:' || window.location.protocol === 'http:')
+        ? window.location.href
+        : `https://bmyp389.github.io/CoboltStream/?artist=${slug}`;
+    }
+    function compressCoverDataUrl(dataUrl, maxSize = 400, quality = 0.80) {
+      if (!dataUrl || typeof dataUrl !== 'string') return Promise.resolve('preset:0');
+      const presetIdx = COVERS.indexOf(dataUrl);
+      if (presetIdx !== -1) return Promise.resolve('preset:' + presetIdx);
+      if (!dataUrl.startsWith('data:image/')) {
+        return Promise.resolve(dataUrl);
+      }
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const longest = Math.max(img.width || 1, img.height || 1);
+          if (longest <= maxSize) {
+            resolve(dataUrl);
+            return;
+          }
+          const scale = maxSize / longest;
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          } catch (e) {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+
+    function renderPresetCovers() {
+      const container = byId('presetCoverPicker');
+      if (!container) return;
+      container.innerHTML = COVERS.map(c => `
+        <button type="button" data-cover="${c}" class="preset-cover-btn w-12 h-12 rounded-xl overflow-hidden border-2 transition-all ${selectedPresetCover === c ? 'border-cobalt-600 ring-2 ring-cobalt-600/25 scale-105' : 'border-slate-200 dark:border-dark-line opacity-75 hover:opacity-100'}">
+          <img src="${c}" alt="Preset cover" class="w-full h-full object-cover" />
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.preset-cover-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPresetCover = btn.getAttribute('data-cover');
+          renderPresetCovers();
+        });
+      });
+    }
+
+
+    function openEditTrackModal(trackId) {
+      const track = findTrackById(trackId);
+      if (!track) return;
+      editingTrackId = trackId;
+      document.getElementById('editTrackTitleInput').value = track.title || '';
+      document.getElementById('editTrackArtistInput').value = track.artist || '';
+      document.getElementById('editTrackAlbumInput').value = track.album || '';
+      document.getElementById('editTrackGenreInput').value = track.genre || '';
+      document.getElementById('editTrackUrlInput').value = (track.audioUrl && track.audioUrl.startsWith('http')) ? track.audioUrl : '';
+      openModal('editTrackModal');
+    }
+
+
+    on('toggleModeBtn', 'click', () => {
+      artistMode = !artistMode;
+      updateModeUI();
+      renderTracks();
+      renderVarious();
+      showToast(artistMode ? 'Artist Studio enabled' : 'Previewing Listener View');
+    });
+
+    on('mobileModeBtn', 'click', () => {
+      artistMode = !artistMode;
+      updateModeUI();
+      renderTracks();
+      renderVarious();
+    });
+
+    on('headerUploadBtn', 'click', () => switchView('upload'));
+    on('emptyUploadBtn', 'click', () => switchView('upload'));
+
+    // Edit Profile
+    on('editProfileBtn', 'click', () => {
+      document.getElementById('profileNameInput').value = state.profile.name;
+      document.getElementById('profileBioInput').value = state.profile.bio;
+      openModal('profileModal');
+    });
+    on('editTrackForm', 'submit', (e) => {
+      e.preventDefault();
+      const track = findTrackById(editingTrackId);
+      if (!track) return;
+      track.title = document.getElementById('editTrackTitleInput').value.trim() || track.title;
+      const editedArtist = document.getElementById('editTrackArtistInput').value.trim();
+      if (editedArtist) track.artist = editedArtist;
+      track.album = document.getElementById('editTrackAlbumInput').value.trim() || 'Singles';
+      track.genre = document.getElementById('editTrackGenreInput').value.trim() || 'Music';
+      const newUrl = document.getElementById('editTrackUrlInput').value.trim();
+      if (newUrl && (newUrl.startsWith('https://') || newUrl.startsWith('http://'))) {
+        track.audioType = 'url';
+        track.audioUrl = newUrl;
+      }
+      saveState();
+      saveVariousState();
+      renderAll();
+      closeModal('editTrackModal');
+      showToast(`Updated "${track.title}"`);
+    });
+
+    on('deleteTrackModalBtn', 'click', () => {
+      if (!editingTrackId) return;
+      state.tracks = state.tracks.filter(t => t.id !== editingTrackId);
+      variousState.tracks = variousState.tracks.filter(t => t.id !== editingTrackId);
+      state.playlists.forEach(pl => {
+        pl.trackIds = pl.trackIds.filter(id => id !== editingTrackId);
+      });
+      if (currentTrackId === editingTrackId) {
+        pausePlayback();
+        currentTrackId = state.tracks[0]?.id || null;
+      }
+      saveState();
+      saveVariousState();
+      renderAll();
+      closeModal('editTrackModal');
+      showToast('Track deleted');
+    });
+
+    on('profileForm', 'submit', (e) => {
+      e.preventDefault();
+      state.profile.name = document.getElementById('profileNameInput').value.trim() || 'Your Studio';
+      state.profile.bio = document.getElementById('profileBioInput').value.trim();
+      saveState();
+      renderHeroStats();
+      renderTracks();
+      renderPlayerBar();
+      closeModal('profileModal');
+      showToast('Profile updated');
+    });
+
+
+    // Upload Form Logic
+    on('uploadTrackForm', 'submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('trackTitleInput').value.trim();
+      const artist = document.getElementById('trackArtistInput').value.trim();
+      if (!title || !artist) return;
+
+      const album = document.getElementById('trackAlbumInput').value.trim() || 'Singles 2026';
+      const genre = document.getElementById('trackGenreInput').value;
+
+      const presetIdx = COVERS.indexOf(selectedPresetCover);
+      let cover = presetIdx !== -1 ? 'preset:' + presetIdx : selectedPresetCover;
+      const coverFile = document.getElementById('coverFileInput').files[0];
+      if (coverFile) {
+        const rawCover = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(coverFile);
+        });
+        cover = await compressCoverDataUrl(rawCover);
+      }
+
+      let audioType = 'synth';
+      let audioUrl = null;
+      let duration = 180;
+
+      const urlVal = document.getElementById('audioUrlInput').value.trim();
+      if (urlVal && urlVal.startsWith('https://')) {
+        audioType = 'url';
+        audioUrl = urlVal;
+      }
+
+      const newTrack = {
+        id: 'trk-' + Date.now(),
+        title,
+        artist,
+        album,
+        genre,
+        duration,
+        plays: 0,
+        liked: false,
+        cover,
+        audioType,
+        audioUrl,
+        synthPreset: FALLBACK_SYNTH_PRESET
+      };
+
+      if (uploadTarget === 'various') {
+        variousState.tracks.unshift(newTrack);
+        saveVariousState();
+      } else if (uploadTarget === 'submit') {
+        submitState.tracks.unshift(newTrack);
+      } else {
+        state.tracks.unshift(newTrack);
+        saveState();
+      }
+
+      // Reset form
+      e.target.reset();
+
+      renderAll();
+      switchView(uploadTarget === 'various' ? 'various' : 'home');
+      showToast(`"${title}" published to ${uploadTarget === 'various' ? 'Various Artists' : 'I AM P389'}!`);
+    });
+
+
+    // Share & Export
+    on('copyShareUrlBtn', 'click', () => {
+      copyText(document.getElementById('shareUrlInput').value, 'Artist link');
+    });
+    on('copyEmbedBtn', 'click', () => {
+      copyText(document.getElementById('embedCodeInput').value, 'Embed code');
+    });
+
+    let lucideInlinePromise = null;
+    function ensureLucideInline() {
+      if (window.__lucideInline) return Promise.resolve(window.__lucideInline);
+      if (!lucideInlinePromise) {
+        lucideInlinePromise = fetch('https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js')
+          .then(r => (r.ok ? r.text() : ''))
+          .then(t => { if (t) window.__lucideInline = t; return t || ''; })
+          .catch(() => '');
+      }
+      return lucideInlinePromise;
+    }
+
+    async function buildCleanExportHtml(listenerOnly) {
+      const css = await ensureTailwindCss();
+      const clone = document.documentElement.cloneNode(true);
+      const cssLink = clone.querySelector('link[href="assets/tailwind.css"]');
+      if (cssLink && css) {
+        const styleEl = document.createElement('style');
+        styleEl.id = 'tailwindCssInline';
+        styleEl.textContent = css;
+        cssLink.replaceWith(styleEl);
+      }
+      ['tracksList', 'albumsGrid', 'playlistsGrid', 'sidebarPlaylistsList', 'genreFilters', 'presetCoverPicker', 'queueList'].forEach(id => {
+        const el = clone.querySelector('#' + id);
+        if (el) el.innerHTML = '';
+      });
+      // Strip any third-party scripts or extension elements injected into the live DOM
+      clone.querySelectorAll('script').forEach(sc => {
+        const src = sc.getAttribute('src') || '';
+        const text = sc.textContent || '';
+        const isAppScript = sc.id === 'adminScript' || src.includes('cdn.tailwindcss.com') || src.includes('unpkg.com/lucide') || text.includes('tailwind.config') || text.includes('PUBLIC_LISTENER_ONLY');
+        if (!isAppScript) sc.remove();
+      });
+      // Embed the icon library, the catalog and the playlist data so the file works offline
+      const lucideSrc = await ensureLucideInline();
+      const cloneIcons = clone.querySelector('script[src*="unpkg.com/lucide"]');
+      if (cloneIcons && lucideSrc) {
+        const inlineIcons = document.createElement('script');
+        inlineIcons.textContent = lucideSrc;
+        cloneIcons.replaceWith(inlineIcons);
+      }
+      const exportBody = clone.querySelector('body');
+      // A listener page loads catalog.json and various-artists.json from its own folder,
+      // so new tracks show up without a new export.
+      if (exportBody && !listenerOnly) {
+        const catalogTag = document.createElement('script');
+        catalogTag.type = 'application/json';
+        catalogTag.id = 'embeddedCatalog';
+        catalogTag.textContent = JSON.stringify(state).replace(/</g, '\\u003c');
+        const variousTag = document.createElement('script');
+        variousTag.type = 'application/json';
+        variousTag.id = 'embeddedVarious';
+        variousTag.textContent = JSON.stringify(variousState).replace(/</g, '\\u003c');
+        const idsTag = document.createElement('script');
+        idsTag.type = 'application/json';
+        idsTag.id = 'embeddedShareIds';
+        idsTag.textContent = JSON.stringify({ ids: sharePageIds ? [...sharePageIds] : [] });
+        exportBody.insertBefore(idsTag, exportBody.firstChild);
+        exportBody.insertBefore(variousTag, exportBody.firstChild);
+        exportBody.insertBefore(catalogTag, exportBody.firstChild);
+      }
+      if (listenerOnly) {
+        // Strip the admin side, so the published listener page holds no editor.
+        [
+          '#view-upload', '#view-share',
+          '#navUploadBtn', '#navShareBtn',
+          '#mobileNavUploadBtn', '#mobileNavShareBtn',
+          '#modeSwitcherCard', '#mobileModeBtn', '#headerUploadBtn',
+          '#editProfileBtn', '#emptyUploadBtn', '#emptyVariousUploadBtn',
+          '#profileModal', '#editTrackModal', 'script#adminScript'
+        ].forEach(selector => {
+          clone.querySelectorAll(selector).forEach(el => {
+            // Drop the label comments that belong to the removed element.
+            let prev = el.previousSibling;
+            while (prev && (prev.nodeType === 8 || (prev.nodeType === 3 && prev.nodeValue.trim() === ''))) {
+              const older = prev.previousSibling;
+              if (prev.nodeType === 8) prev.remove();
+              prev = older;
+            }
+            el.remove();
+          });
+        });
+      }
+      let html = '<!DOCTYPE html>\n' + clone.outerHTML;
+      if (listenerOnly) {
+        html = html.replace('const PUBLIC_LISTENER_ONLY = false;', 'const PUBLIC_LISTENER_ONLY = true;');
+      }
+      return html;
+    }
+
+
+    function setUploadTarget(target) {
+      uploadTarget = target;
+      const activeCls = 'py-2 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-dark-raised text-cobalt-600 dark:text-cobalt-300 shadow-sm transition-all';
+      const idleCls = 'py-2 px-3 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+      const mainTab = byId('destTabMain');
+      const variousTab = byId('destTabVarious');
+      if (mainTab) mainTab.className = target === 'main' ? activeCls : idleCls;
+      if (variousTab) variousTab.className = target === 'various' ? activeCls : idleCls;
+    }
+    on('destTabMain', 'click', () => setUploadTarget('main'));
+    on('destTabVarious', 'click', () => setUploadTarget('various'));
+
+    on('emptyVariousUploadBtn', 'click', () => {
+      setUploadTarget('various');
+      switchView('upload');
+    });
+
+    on('exportVariousBtn', 'click', async () => {
+      variousState.tracks = await Promise.all(variousState.tracks.map(async (t) => ({
+        ...t,
+        cover: await compressCoverDataUrl(t.cover)
+      })));
+      saveVariousState();
+      const dataStr = JSON.stringify(variousState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'various-artists.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported various-artists.json');
+    });
+
+    on('importVariousInput', 'change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.tracks)) {
+            parsed.tracks = await Promise.all(parsed.tracks.map(async (t) => ({
+              ...t,
+              cover: await compressCoverDataUrl(t.cover)
+            })));
+            variousState = parsed;
+            saveVariousState();
+            renderAll();
+            showToast('various-artists.json imported & optimized!');
+          } else {
+            showToast('Invalid various-artists.json');
+          }
+        } catch (err) {
+          showToast('Could not parse JSON file');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    on('exportPublicHtmlBtn', 'click', async () => {
+      const html = await buildCleanExportHtml(true);
+      if (!window.__tailwindCss) showToast('Styles could not be embedded in the export');
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded Listener-Only index.html');
+    });
+
+    on('exportStudioHtmlBtn', 'click', async () => {
+      const html = await buildCleanExportHtml(false);
+      if (!window.__tailwindCss) showToast('Styles could not be embedded in the export');
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'studio.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded Artist Studio (studio.html)');
+    });
+
+    on('exportCatalogBtn', 'click', async () => {
+      const optimizedTracks = await Promise.all(state.tracks.map(async (t) => ({
+        ...t,
+        cover: await compressCoverDataUrl(t.cover)
+      })));
+      state.tracks = optimizedTracks;
+      saveState();
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'catalog.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported catalog.json');
+    });
+    on('importCatalogInput', 'change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.tracks)) {
+            parsed.tracks = await Promise.all(parsed.tracks.map(async (t) => ({
+              ...t,
+              cover: await compressCoverDataUrl(t.cover)
+            })));
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('Catalog imported & optimized!');
+          } else {
+            showToast('Invalid catalog JSON');
+          }
+        } catch (err) {
+          showToast('Could not parse JSON file');
+        }
+      };
+      reader.readAsText(file);
+    });
+    // First paint for the admin side. The main script runs before this block.
+    renderPresetCovers();
+    updateShareUrlField();
+
   </script>
 
 </body></html>
