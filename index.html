@@ -3064,12 +3064,25 @@
     document.getElementById('copyEmbedBtn').addEventListener('click', () => {
       copyText(document.getElementById('embedCodeInput').value, 'Embed code');
     });
-    function buildCleanExportHtml(listenerOnly) {
+    let tailwindCssPromise = null;
+    function ensureTailwindCss() {
+      if (window.__tailwindCss) return Promise.resolve(window.__tailwindCss);
+      if (!tailwindCssPromise) {
+        tailwindCssPromise = fetch('assets/tailwind.css')
+          .then(r => (r.ok ? r.text() : ''))
+          .then(t => { if (t) window.__tailwindCss = t; return t || ''; })
+          .catch(() => '');
+      }
+      return tailwindCssPromise;
+    }
+
+    async function buildCleanExportHtml(listenerOnly) {
+      const css = await ensureTailwindCss();
       const clone = document.documentElement.cloneNode(true);
       const cssLink = clone.querySelector('link[href="assets/tailwind.css"]');
-      if (cssLink && window.__tailwindCss) {
+      if (cssLink && css) {
         const styleEl = document.createElement('style');
-        styleEl.textContent = window.__tailwindCss;
+        styleEl.textContent = css;
         cssLink.replaceWith(styleEl);
       }
       ['tracksList', 'albumsGrid', 'playlistsGrid', 'sidebarPlaylistsList', 'genreFilters', 'presetCoverPicker', 'queueList'].forEach(id => {
@@ -3166,8 +3179,9 @@
       reader.readAsText(file);
     });
 
-    document.getElementById('exportPublicHtmlBtn').addEventListener('click', () => {
-      const html = buildCleanExportHtml(true);
+    document.getElementById('exportPublicHtmlBtn').addEventListener('click', async () => {
+      const html = await buildCleanExportHtml(true);
+      if (!window.__tailwindCss) showToast('Styles could not be embedded in the export');
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3180,8 +3194,9 @@
       showToast('Downloaded Listener-Only index.html');
     });
 
-    document.getElementById('exportStudioHtmlBtn').addEventListener('click', () => {
-      const html = buildCleanExportHtml(false);
+    document.getElementById('exportStudioHtmlBtn').addEventListener('click', async () => {
+      const html = await buildCleanExportHtml(false);
+      if (!window.__tailwindCss) showToast('Styles could not be embedded in the export');
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3475,7 +3490,7 @@
 
     // ==================== INIT ====================
     applyTheme(isDarkTheme);
-    fetch('assets/tailwind.css').then(r => r.text()).then(t => { window.__tailwindCss = t; }).catch(() => {});
+    ensureTailwindCss();
     if (PUBLIC_LISTENER_ONLY) switchView('home');
     renderAll();
     loadSharePageIds();
