@@ -2063,6 +2063,7 @@
               <button type="button" data-action="like" data-id="${track.id}" title="Like" class="p-1.5 rounded-lg ${track.liked ? 'text-cobalt-600' : 'text-slate-300 hover:text-cobalt-600'} transition-colors">
                 <i data-lucide="heart" class="w-4 h-4 ${track.liked ? 'fill-current' : ''}"></i>
               </button>
+              <button type="button" data-action="share" data-id="${track.id}" title="Share track" class="p-1.5 rounded-lg text-slate-400 hover:text-cobalt-600 transition-colors"><i data-lucide="share-2" class="w-4 h-4"></i></button>
               <button type="button" data-action="add-playlist" data-id="${track.id}" title="Add to playlist" class="p-1.5 rounded-lg text-slate-400 hover:text-cobalt-600 transition-colors">
                 <i data-lucide="list-plus" class="w-4 h-4"></i>
               </button>
@@ -2080,6 +2081,7 @@
           const id = btn.getAttribute('data-id');
           if (action === 'play') playTrackById(id);
           else if (action === 'like') toggleLike(id);
+          else if (action === 'share') shareTrack(id);
           else if (action === 'add-playlist') openAddToPlaylistModal(id);
           else if (action === 'edit') openEditTrackModal(id);
         });
@@ -2097,6 +2099,41 @@
       renderTracks();
       renderVarious();
       renderPlayerBar();
+    }
+
+    function trackShareLink(id) {
+      const base = (window.location.protocol === 'https:' || window.location.protocol === 'http:')
+        ? window.location.origin + window.location.pathname.replace(/index\.html$/, '')
+        : 'https://bmyp389.github.io/CoboltStream/';
+      return `${base}tracks/${encodeURIComponent(id)}.html`;
+    }
+
+    function shareTrack(id) {
+      copyText(trackShareLink(id), 'Track link');
+    }
+
+    let sharedTrackOpened = false;
+    function openSharedTrackFromUrl() {
+      if (sharedTrackOpened) return;
+      let id = null;
+      try {
+        id = new URLSearchParams(window.location.search).get('track');
+      } catch (e) {}
+      if (!id) return;
+      const track = findTrackById(id);
+      if (!track) return;
+      sharedTrackOpened = true;
+      currentTrackId = track.id;
+      currentTime = 0;
+      isPlaying = false;
+      if ((track.audioType === 'blob' || track.audioType === 'url') && track.audioUrl && htmlAudio.src !== track.audioUrl) {
+        htmlAudio.src = track.audioUrl;
+      }
+      renderPlayerBar();
+      renderTracks();
+      renderVarious();
+      const row = document.querySelector(`[data-track-id="${track.id}"]`);
+      if (row) row.scrollIntoView({ block: 'center' });
     }
 
     function renderVarious() {
@@ -2185,6 +2222,7 @@
             <div class="hidden sm:block sm:col-span-1 text-right text-xs text-slate-500 dark:text-slate-400 tabular-nums">${(track.plays || 0).toLocaleString()}</div>
             <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-1.5 sm:gap-2">
               <button type="button" data-action="like" data-id="${track.id}" title="Like" class="p-1.5 rounded-lg ${track.liked ? 'text-cobalt-600' : 'text-slate-300 hover:text-cobalt-600'} transition-colors"><i data-lucide="heart" class="w-4 h-4 ${track.liked ? 'fill-current' : ''}"></i></button>
+              <button type="button" data-action="share" data-id="${track.id}" title="Share track" class="p-1.5 rounded-lg text-slate-400 hover:text-cobalt-600 transition-colors"><i data-lucide="share-2" class="w-4 h-4"></i></button>
               <button type="button" data-action="add-playlist" data-id="${track.id}" title="Add to playlist" class="p-1.5 rounded-lg text-slate-400 hover:text-cobalt-600 transition-colors"><i data-lucide="list-plus" class="w-4 h-4"></i></button>
               ${artistMode && !PUBLIC_LISTENER_ONLY ? `<button type="button" data-action="edit" data-id="${track.id}" title="Edit track & URL" class="p-1.5 rounded-lg text-slate-400 hover:text-cobalt-600 transition-colors"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
               <span class="hidden sm:inline text-xs text-slate-500 dark:text-slate-400 w-10 text-right tabular-nums">${formatTime(track.duration)}</span>
@@ -2200,6 +2238,7 @@
           const id = btn.getAttribute('data-id');
           if (action === 'play') playTrackById(id);
           else if (action === 'like') toggleLike(id);
+          else if (action === 'share') shareTrack(id);
           else if (action === 'add-playlist') openAddToPlaylistModal(id);
           else if (action === 'edit') openEditTrackModal(id);
         });
@@ -3106,7 +3145,10 @@
     });
 
     async function loadHostedCatalog() {
-      if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
+      if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') {
+        openSharedTrackFromUrl();
+        return;
+      }
       try {
         const res = await fetch('./catalog.json', { cache: 'no-store' });
         if (res.ok) {
@@ -3131,6 +3173,7 @@
         }
       } catch (e) {}
       renderAll();
+      openSharedTrackFromUrl();
     }
 
     let isDarkTheme = true;
