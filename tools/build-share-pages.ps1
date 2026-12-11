@@ -25,6 +25,19 @@ function XmlEscape([string]$text) {
   return [System.Security.SecurityElement]::Escape($text)
 }
 
+function Format-Length($seconds) {
+  $s = 0
+  if ($seconds -and [int]::TryParse([string]$seconds, [ref]$s) -and $s -gt 0) { }
+  if ($s -le 0) { return '' }
+  return ('{0}:{1:00}' -f [math]::Floor($s / 60), ($s % 60))
+}
+
+function Iso-Length($seconds) {
+  $s = [int]$seconds
+  if ($s -le 0) { return '' }
+  return ('PT{0}M{1}S' -f [math]::Floor($s / 60), ($s % 60))
+}
+
 function Wrap-Text($g, [string]$text, $font, [single]$maxWidth, [int]$maxLines) {
   $words = $text -split '\s+'
   $lines = New-Object System.Collections.ArrayList
@@ -128,8 +141,13 @@ function Make-Page($track, [string]$artist, [string]$base) {
   $imgUrl = "$base/covers/$id.jpg"
   $listenUrl = "../?track=$id"
   $desc = "Listen to $title by $artist on CoboltStream."
+  $len = Format-Length $track.duration
+  $isoLen = Iso-Length $track.duration
+  if ($len) { $desc = "$desc Length $len." }
+  $lenJson = if ($isoLen) { ',"duration":"' + $isoLen + '"' } else { '' }
+  $lenLine = if ($len) { "  <p>Length $len</p>`n" } else { '' }
 
-  $jsonLd = '{"@context":"https://schema.org","@type":"MusicRecording","name":"' + (JsonEscape $title) + '","byArtist":{"@type":"MusicGroup","name":"' + (JsonEscape $artist) + '"},"image":"' + (JsonEscape $imgUrl) + '","url":"' + (JsonEscape $pageUrl) + '"}'
+  $jsonLd = '{"@context":"https://schema.org","@type":"MusicRecording","name":"' + (JsonEscape $title) + '","byArtist":{"@type":"MusicGroup","name":"' + (JsonEscape $artist) + '"},"image":"' + (JsonEscape $imgUrl) + '"' + $lenJson + ',"url":"' + (JsonEscape $pageUrl) + '"}'
 
   $html = @"
 <!DOCTYPE html>
@@ -171,7 +189,7 @@ function Make-Page($track, [string]$artist, [string]$base) {
   <img src="../covers/$id.jpg" alt="$(Html $title) cover art">
   <h1>$(Html $title)</h1>
   <p>$(Html $artist) &middot; $(Html $album)</p>
-  <p>Opening the player...</p>
+$lenLine  <p>Opening the player...</p>
   <a href="$listenUrl">Open the player</a>
 </main>
 <script>window.location.replace('$listenUrl');</script>
