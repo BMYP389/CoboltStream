@@ -1,3 +1,127 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Light theme rules. Colours come from theme.colors.light in tailwind.config.js,
+   so both pages share one definition. */
+@layer base {
+  html:not(.dark) {
+    background-color: theme('colors.light.page');
+  }
+
+  html:not(.dark) body,
+  html:not(.dark) body.bg-slate-50 {
+    background-color: theme('colors.light.page');
+    color: theme('colors.light.text');
+  }
+
+  html:not(.dark) aside,
+  html:not(.dark) .bg-white {
+    background-color: theme('colors.light.panel');
+  }
+
+  html:not(.dark) header {
+    background-color: theme('colors.light.header');
+    border-color: theme('colors.light.line');
+  }
+
+  html:not(.dark) .bg-white.rounded-2xl,
+  html:not(.dark) .bg-white.rounded-3xl {
+    box-shadow: 0 0 0 1px theme('colors.light.ring'),
+      0 10px 24px theme('colors.light.shade');
+  }
+
+  html:not(.dark) .bg-slate-50 {
+    background-color: theme('colors.light.band');
+  }
+
+  html:not(.dark) .bg-slate-100 {
+    background-color: theme('colors.light.field');
+  }
+
+  html:not(.dark) .bg-slate-200 {
+    background-color: theme('colors.light.chip');
+  }
+
+  html:not(.dark) .bg-cobalt-50 {
+    background-color: theme('colors.light.tile');
+  }
+
+  html:not(.dark) input:not([type='range']):not([type='file']):not([type='checkbox']):not([type='radio']),
+  html:not(.dark) textarea,
+  html:not(.dark) select {
+    background-color: theme('colors.light.field');
+  }
+
+  /* Attribute selectors, not .hover\: classes: Tailwind merges escaped class
+     selectors back into the base utility rule and the wrong colour wins. */
+  html:not(.dark) [class~='hover:bg-slate-50']:hover {
+    background-color: theme('colors.light.navHover');
+  }
+
+  html:not(.dark) [class~='hover:bg-slate-100']:hover {
+    background-color: theme('colors.light.field');
+  }
+
+  html:not(.dark) [class~='hover:bg-slate-200']:hover {
+    background-color: theme('colors.light.chip');
+  }
+
+  html:not(.dark) .border-slate-100,
+  html:not(.dark) .border-slate-200 {
+    border-color: theme('colors.light.line');
+  }
+
+  html:not(.dark) .track-row:hover {
+    background-color: theme('colors.light.hover');
+  }
+
+  html:not(.dark) .track-row.is-current {
+    background-color: theme('colors.light.current');
+  }
+
+  html:not(.dark) .track-row.is-current:hover {
+    background-color: theme('colors.light.currentHover');
+  }
+
+  html:not(.dark) .text-slate-500 {
+    color: theme('colors.light.muted');
+  }
+
+  html:not(.dark) .text-slate-400 {
+    color: theme('colors.light.faint');
+  }
+
+  html:not(.dark) .nav-btn.bg-cobalt-50,
+  html:not(.dark) .mobile-nav-btn.bg-cobalt-50 {
+    background-color: theme('colors.light.navActive');
+  }
+
+  /* Pressed feedback */
+  html:not(.dark) .track-row:active {
+    background-color: theme('colors.light.currentHover');
+  }
+
+  html:not(.dark) .nav-btn:active,
+  html:not(.dark) .mobile-nav-btn:active {
+    background-color: theme('colors.light.navPressed');
+  }
+
+  html:not(.dark) button:not(:disabled):active {
+    filter: brightness(0.95);
+  }
+
+  /* Dark pressed feedback, next to the light one. */
+  html.dark .track-row:active {
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+
+  html.dark .nav-btn:active,
+  html.dark .mobile-nav-btn:active {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+
+  html.dark button:not(:disabled):active {
+    filter: brightness(1.12);
+  }
+}
