@@ -2635,6 +2635,28 @@
     loadHostedCatalog();
   </script>
 
+  <!-- Admin parts to strip from the published page. The export and tools/build-dist.js read this list. -->
+  <script type="application/json" id="adminParts">
+[
+  "#view-upload",
+  "#view-share",
+  "#navUploadBtn",
+  "#navShareBtn",
+  "#mobileNavUploadBtn",
+  "#mobileNavShareBtn",
+  "#modeSwitcherCard",
+  "#mobileModeBtn",
+  "#headerUploadBtn",
+  "#editProfileBtn",
+  "#emptyUploadBtn",
+  "#emptyVariousUploadBtn",
+  "#profileModal",
+  "#editTrackModal",
+  "script#adminScript",
+  "script#adminParts"
+]
+  </script>
+
   <script id="adminScript" data-admin="true">
     // ==================== ADMIN PANEL ====================
     // Upload, share, export, import, profile and edit handlers.
@@ -2863,6 +2885,18 @@
       copyText(document.getElementById('embedCodeInput').value, 'Embed code');
     });
 
+    // The one list of admin parts, read from the page. tools/build-dist.js reads the same list.
+    function adminStripList() {
+      const tag = document.getElementById('adminParts');
+      if (!tag) return [];
+      try {
+        const list = JSON.parse(tag.textContent);
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
     let lucideInlinePromise = null;
     function ensureLucideInline() {
       if (window.__lucideInline) return Promise.resolve(window.__lucideInline);
@@ -2926,14 +2960,12 @@
       }
       if (listenerOnly) {
         // Strip the admin side, so the published listener page holds no editor.
-        [
-          '#view-upload', '#view-share',
-          '#navUploadBtn', '#navShareBtn',
-          '#mobileNavUploadBtn', '#mobileNavShareBtn',
-          '#modeSwitcherCard', '#mobileModeBtn', '#headerUploadBtn',
-          '#editProfileBtn', '#emptyUploadBtn', '#emptyVariousUploadBtn',
-          '#profileModal', '#editTrackModal', 'script#adminScript'
-        ].forEach(selector => {
+        const adminParts = adminStripList();
+        if (!adminParts.length) {
+          showToast('Admin strip list is missing');
+          throw new Error('adminParts list is missing');
+        }
+        adminParts.forEach(selector => {
           clone.querySelectorAll(selector).forEach(el => {
             // Drop the label comments that belong to the removed element.
             let prev = el.previousSibling;
