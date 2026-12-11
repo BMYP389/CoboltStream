@@ -2101,11 +2101,25 @@
       renderPlayerBar();
     }
 
+    let sharePageIds = null;
+    async function loadSharePageIds() {
+      try {
+        const res = await fetch('./tracks/share-pages.json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.ids)) sharePageIds = new Set(data.ids);
+        }
+      } catch (e) {}
+    }
+
     function trackShareLink(id) {
       const base = (window.location.protocol === 'https:' || window.location.protocol === 'http:')
         ? window.location.origin + window.location.pathname.replace(/index\.html$/, '')
         : 'https://bmyp389.github.io/CoboltStream/';
-      return `${base}tracks/${encodeURIComponent(id)}.html`;
+      if (sharePageIds && sharePageIds.has(id)) {
+        return `${base}tracks/${encodeURIComponent(id)}.html`;
+      }
+      return `${base}?track=${encodeURIComponent(id)}`;
     }
 
     function shareTrack(id) {
@@ -3380,6 +3394,7 @@
     applyTheme(isDarkTheme);
     if (PUBLIC_LISTENER_ONLY) switchView('home');
     renderAll();
+    loadSharePageIds();
     loadHostedCatalog();
   </script>
 

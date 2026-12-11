@@ -1,0 +1,19 @@
+#!/bin/sh
+# Rebuild share pages, cover cards and sitemap when catalog data changes.
+set -e
+
+needs=0
+changed=$(git diff --cached --name-only --diff-filter=ACMR)
+case "$changed" in
+  *catalog.json*|*various-artists.json*) needs=1 ;;
+esac
+if [ ! -f tracks/share-pages.json ]; then needs=1; fi
+if [ "$needs" -eq 0 ]; then exit 0; fi
+
+if ! command -v powershell.exe >/dev/null 2>&1; then
+  echo "pre-commit: PowerShell not found. Share pages were not rebuilt." >&2
+  exit 0
+fi
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/build-share-pages.ps1
+git add covers tracks sitemap.xml robots.txt

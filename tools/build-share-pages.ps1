@@ -21,6 +21,10 @@ function JsonEscape([string]$text) {
   return $text.Replace('\', '\\').Replace('"', '\"')
 }
 
+function XmlEscape([string]$text) {
+  return [System.Security.SecurityElement]::Escape($text)
+}
+
 function Wrap-Text($g, [string]$text, $font, [single]$maxWidth, [int]$maxLines) {
   $words = $text -split '\s+'
   $lines = New-Object System.Collections.ArrayList
@@ -192,4 +196,25 @@ foreach ($t in $tracks) {
   Make-Page $t $artist $SiteBase
   $count++
 }
-Write-Host ("Built $count share pages and cards.")
+
+$today = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+$ids = @($tracks | ForEach-Object { $_.id })
+$index = [ordered]@{ generated = $today; ids = $ids } | ConvertTo-Json -Compress
+[System.IO.File]::WriteAllText((Join-Path $tracksDir 'share-pages.json'), $index, $utf8)
+
+$sb = New-Object System.Text.StringBuilder
+[void]$sb.AppendLine('<?xml version="1.0" encoding="UTF-8"?>')
+[void]$sb.AppendLine('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+$homeUrl = "$SiteBase/"
+[void]$sb.AppendLine("  <url><loc>$(XmlEscape $homeUrl)</loc><lastmod>$today</lastmod></url>")
+foreach ($t in $tracks) {
+  $pageUrl = "$SiteBase/tracks/$($t.id).html"
+  [void]$sb.AppendLine("  <url><loc>$(XmlEscape $pageUrl)</loc><lastmod>$today</lastmod></url>")
+}
+[void]$sb.AppendLine('</urlset>')
+[System.IO.File]::WriteAllText((Join-Path $root 'sitemap.xml'), $sb.ToString(), $utf8)
+
+$robots = "User-agent: *`nAllow: /`nDisallow: /studio.html`n`nSitemap: $SiteBase/sitemap.xml`n"
+[System.IO.File]::WriteAllText((Join-Path $root 'robots.txt'), $robots, $utf8)
+
+Write-Host ("Built $count share pages, cards, sitemap.xml and robots.txt.")
