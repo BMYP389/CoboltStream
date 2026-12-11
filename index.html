@@ -28,6 +28,49 @@
   <style>
     html.dark { background-color: #0B0B0F; }
 
+    /* Light theme: soft grey surfaces with clear edges, so nothing glares or blends. */
+    html:not(.dark) {
+      --lt-page: #E4E7EC;
+      --lt-panel: #F3F4F6;
+      --lt-field: #DDE1E7;
+      --lt-band: #ECEFF3;
+      --lt-line: #C9D0DA;
+      background-color: var(--lt-page);
+    }
+    html:not(.dark) body,
+    html:not(.dark) body.bg-slate-50 { background-color: var(--lt-page); color: #15181D; }
+    html:not(.dark) aside,
+    html:not(.dark) .bg-white { background-color: var(--lt-panel); }
+    html:not(.dark) header { background-color: rgba(243, 244, 246, 0.88); border-color: var(--lt-line); }
+    html:not(.dark) .bg-slate-50 { background-color: var(--lt-band); }
+    html:not(.dark) .bg-slate-100 { background-color: var(--lt-field); }
+    html:not(.dark) input:not([type="range"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+    html:not(.dark) textarea,
+    html:not(.dark) select { background-color: var(--lt-field); }
+    html:not(.dark) .bg-slate-200 { background-color: #D6DBE2; }
+    html:not(.dark) .hover\:bg-slate-100:hover { background-color: var(--lt-field); }
+    html:not(.dark) .hover\:bg-slate-200:hover { background-color: #D6DBE2; }
+    html:not(.dark) .border-slate-200,
+    html:not(.dark) .border-slate-100 { border-color: var(--lt-line); }
+    html:not(.dark) .track-row:hover { background-color: #E8EBF0; }
+    html:not(.dark) .track-row.is-current { background-color: #DAE0E8; }
+    html:not(.dark) .track-row.is-current:hover { background-color: #D2D9E3; }
+    html:not(.dark) .text-slate-500 { color: #4E5765; }
+    html:not(.dark) .text-slate-400 { color: #5B6573; }
+    html:not(.dark) .hover\:bg-slate-50:hover { background-color: #E2E6ED; }
+    html:not(.dark) .nav-btn.bg-cobalt-50,
+    html:not(.dark) .mobile-nav-btn.bg-cobalt-50 { background-color: #DFE9F8; }
+
+    /* Pressed feedback */
+    html:not(.dark) .track-row:active { background-color: #D2D9E3; }
+    html.dark .track-row:active { background-color: rgba(255, 255, 255, 0.14); }
+    html:not(.dark) .nav-btn:active,
+    html:not(.dark) .mobile-nav-btn:active { background-color: #D5DCE5; }
+    html.dark .nav-btn:active,
+    html.dark .mobile-nav-btn:active { background-color: rgba(255, 255, 255, 0.10); }
+    html:not(.dark) button:not(:disabled):active { filter: brightness(0.95); }
+    html.dark button:not(:disabled):active { filter: brightness(1.12); }
+
     /* Track rows: hover and current-row surfaces follow the theme. */
     .track-row { transition: background-color 0.15s ease; }
     .track-row:hover { background-color: #F1F5F9; }
@@ -38,8 +81,8 @@
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #F8FAFC;
-      color: #141418;
+      background-color: #E4E7EC;
+      color: #15181D;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -120,9 +163,9 @@
 
     /* Bottom player — Spotify-inspired layout. Visual only. */
     #playerBar {
-      background: rgba(250, 250, 252, 0.94);
-      border-top: 1px solid rgba(15, 23, 42, 0.08);
-      box-shadow: 0 -4px 24px rgba(15, 23, 42, 0.06);
+      background: rgba(243, 244, 246, 0.96);
+      border-top: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 -4px 24px rgba(15, 23, 42, 0.08);
       backdrop-filter: blur(24px) saturate(140%);
       -webkit-backdrop-filter: blur(24px) saturate(140%);
       padding: 0.5rem 0.9rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
