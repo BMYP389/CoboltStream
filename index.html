@@ -1724,6 +1724,7 @@
 
     function startPlayback(track) {
       if (!track) return;
+      clearResumeWait();
       stopAllAudio();
       isPlaying = true;
 
@@ -2169,6 +2170,8 @@
     const RESUME_KEY = 'cobaltstream_resume_v1';
     let lastResumeSave = 0;
     let resumePending = false;
+    let resumeTimeout = null;
+    let resumeCleanup = null;
 
     function saveResumePoint(force) {
       if (!currentTrackId || resumePending) return;
@@ -2182,6 +2185,19 @@
         if (!isFinite(time) || time < 0) return;
         localStorage.setItem(RESUME_KEY, JSON.stringify({ id: currentTrackId, time: Math.floor(time), at: now }));
       } catch (e) {}
+    }
+
+    function clearResumeWait() {
+      resumePending = false;
+      if (resumeTimeout) {
+        clearTimeout(resumeTimeout);
+        resumeTimeout = null;
+      }
+      if (resumeCleanup) {
+        htmlAudio.removeEventListener('loadedmetadata', resumeCleanup.onLoaded);
+        htmlAudio.removeEventListener('error', resumeCleanup.onError);
+        resumeCleanup = null;
+      }
     }
 
     function readResumePoint() {
@@ -2210,10 +2226,17 @@
       if ((track.audioType === 'blob' || track.audioType === 'url') && track.audioUrl) {
         resumePending = true;
         htmlAudio.src = track.audioUrl;
-        htmlAudio.addEventListener('loadedmetadata', () => {
-          try { htmlAudio.currentTime = saved.time; } catch (e) {}
-          resumePending = false;
-        }, { once: true });
+        const onLoaded = () => {
+          if (currentTrackId === track.id) {
+            try { htmlAudio.currentTime = saved.time; } catch (e) {}
+          }
+          clearResumeWait();
+        };
+        const onError = () => clearResumeWait();
+        resumeCleanup = { onLoaded, onError };
+        htmlAudio.addEventListener('loadedmetadata', onLoaded);
+        htmlAudio.addEventListener('error', onError);
+        resumeTimeout = setTimeout(clearResumeWait, 10000);
       }
       renderPlayerBar();
       renderTracks();
