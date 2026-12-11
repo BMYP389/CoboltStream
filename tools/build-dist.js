@@ -76,6 +76,7 @@ const COPIES = [
   'og-image.jpg',
   'robots.txt',
   'sitemap.xml',
+  '404.html',
   'catalog.json',
   'various-artists.json',
   'assets',
