@@ -1729,10 +1729,18 @@
 
       if ((track.audioType === 'blob' || track.audioType === 'url') && track.audioUrl) {
         ensureAudioCtx();
+        const startAt = currentTime;
         if (htmlAudio.src !== track.audioUrl) {
           htmlAudio.src = track.audioUrl;
         }
-        htmlAudio.currentTime = currentTime;
+        const applyStart = () => {
+          try { htmlAudio.currentTime = startAt; } catch (e) {}
+        };
+        if (htmlAudio.readyState > 0) {
+          applyStart();
+        } else {
+          htmlAudio.addEventListener('loadedmetadata', applyStart, { once: true });
+        }
         htmlAudio.volume = isMuted ? 0 : volume;
         htmlAudio.play().catch(() => {
           showToast('Audio file unavailable — playing preview synth');
@@ -1773,6 +1781,7 @@
     function pausePlayback() {
       isPlaying = false;
       stopAllAudio();
+      saveResumePoint(true);
       renderPlayerBar();
       renderTracks();
     }
@@ -1857,6 +1866,7 @@
     }
 
     htmlAudio.addEventListener('timeupdate', () => {
+      if (resumePending) return;
       const track = getCurrentTrack();
       if (track && (track.audioType === 'blob' || track.audioType === 'url')) {
         currentTime = htmlAudio.currentTime;
@@ -1864,6 +1874,8 @@
           track.duration = Math.round(htmlAudio.duration);
         }
         updateProgressUI();
+        updateMediaPosition();
+        saveResumePoint();
       }
     });
 
@@ -2107,14 +2119,18 @@
         const res = await fetch('./tracks/share-pages.json', { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (data && Array.isArray(data.ids)) sharePageIds = new Set(data.ids);
+          if (data && Array.isArray(data.ids)) {
+            sharePageIds = new Set(data.ids);
+            mediaSessionTrackId = null;
+            updateMediaSession();
+          }
         }
       } catch (e) {}
     }
 
     function trackShareLink(id) {
       const base = (window.location.protocol === 'https:' || window.location.protocol === 'http:')
-        ? window.location.origin + window.location.pathname.replace(/index\.html$/, '')
+        ? window.location.origin + window.location.pathname.replace(/[^/]*\.html$/, '')
         : 'https://bmyp389.github.io/CoboltStream/';
       if (sharePageIds && sharePageIds.has(id)) {
         return `${base}tracks/${encodeURIComponent(id)}.html`;
@@ -2148,6 +2164,130 @@
       renderVarious();
       const row = document.querySelector(`[data-track-id="${track.id}"]`);
       if (row) row.scrollIntoView({ block: 'center' });
+    }
+
+    const RESUME_KEY = 'cobaltstream_resume_v1';
+    let lastResumeSave = 0;
+    let resumePending = false;
+
+    function saveResumePoint(force) {
+      if (!currentTrackId || resumePending) return;
+      const now = Date.now();
+      if (!force && now - lastResumeSave < 5000) return;
+      lastResumeSave = now;
+      try {
+        const track = getCurrentTrack();
+        const isAudio = track && (track.audioType === 'blob' || track.audioType === 'url');
+        const time = isAudio && htmlAudio.src ? htmlAudio.currentTime : currentTime;
+        if (!isFinite(time) || time < 0) return;
+        localStorage.setItem(RESUME_KEY, JSON.stringify({ id: currentTrackId, time: Math.floor(time), at: now }));
+      } catch (e) {}
+    }
+
+    function readResumePoint() {
+      try {
+        const raw = localStorage.getItem(RESUME_KEY);
+        if (!raw) return null;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved.id !== 'string' || typeof saved.time !== 'number') return null;
+        return saved;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function resumeFromSaved() {
+      if (sharedTrackOpened) return;
+      const saved = readResumePoint();
+      if (!saved) return;
+      const track = findTrackById(saved.id);
+      if (!track) return;
+      const dur = track.duration || 0;
+      if (saved.time < 3 || (dur && saved.time > dur - 3)) return;
+      currentTrackId = track.id;
+      currentTime = saved.time;
+      isPlaying = false;
+      if ((track.audioType === 'blob' || track.audioType === 'url') && track.audioUrl) {
+        resumePending = true;
+        htmlAudio.src = track.audioUrl;
+        htmlAudio.addEventListener('loadedmetadata', () => {
+          try { htmlAudio.currentTime = saved.time; } catch (e) {}
+          resumePending = false;
+        }, { once: true });
+      }
+      renderPlayerBar();
+      renderTracks();
+      renderVarious();
+      updateProgressUI();
+    }
+
+    function mediaArtwork(track) {
+      const base = (window.location.protocol === 'https:' || window.location.protocol === 'http:')
+        ? window.location.origin + window.location.pathname.replace(/[^/]*\.html$/, '')
+        : 'https://bmyp389.github.io/CoboltStream/';
+      if (sharePageIds && sharePageIds.has(track.id)) {
+        return [{ src: `${base}covers/${encodeURIComponent(track.id)}.jpg`, sizes: '1200x630', type: 'image/jpeg' }];
+      }
+      if (track.cover && track.cover.startsWith('data:image/')) {
+        return [{ src: track.cover, type: 'image/jpeg' }];
+      }
+      return [];
+    }
+
+    let mediaSessionTrackId = null;
+    function updateMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      const track = getCurrentTrack();
+      if (!track) return;
+      if (mediaSessionTrackId !== track.id) {
+        mediaSessionTrackId = track.id;
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: track.title,
+            artist: track.artist || state.profile.name,
+            album: track.album || 'CoboltStream',
+            artwork: mediaArtwork(track)
+          });
+        } catch (e) {}
+      }
+      try { navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused'; } catch (e) {}
+    }
+
+    function mediaSeek(seconds) {
+      const track = getCurrentTrack();
+      if (!track) return;
+      const dur = track.duration || 0;
+      currentTime = Math.max(0, Math.min(dur || 1e9, seconds));
+      if (htmlAudio.src) {
+        try { htmlAudio.currentTime = currentTime; } catch (e) {}
+      }
+      updateProgressUI();
+      saveResumePoint(true);
+    }
+
+    function updateMediaPosition() {
+      if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+      const track = getCurrentTrack();
+      if (!track) return;
+      const dur = (isFinite(htmlAudio.duration) && htmlAudio.duration > 0) ? htmlAudio.duration : (track.duration || 0);
+      if (!dur || !isFinite(dur)) return;
+      const position = Math.min(Math.max(0, currentTime), dur);
+      try { navigator.mediaSession.setPositionState({ duration: dur, playbackRate: 1, position }); } catch (e) {}
+    }
+
+    function setupMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      const set = (action, handler) => {
+        try { navigator.mediaSession.setActionHandler(action, handler); } catch (e) {}
+      };
+      set('play', () => { const t = getCurrentTrack(); if (t && !isPlaying) startPlayback(t); });
+      set('pause', () => { if (isPlaying) pausePlayback(); });
+      set('previoustrack', () => playPrevTrack());
+      set('nexttrack', () => playNextTrack(false));
+      set('stop', () => { pausePlayback(); mediaSeek(0); });
+      set('seekbackward', (d) => mediaSeek(currentTime - ((d && d.seekOffset) || 10)));
+      set('seekforward', (d) => mediaSeek(currentTime + ((d && d.seekOffset) || 10)));
+      set('seekto', (d) => { if (d && typeof d.seekTime === 'number') mediaSeek(d.seekTime); });
     }
 
     function renderVarious() {
@@ -2338,6 +2478,7 @@
     }
 
     function renderPlayerBar() {
+      updateMediaSession();
       const track = getCurrentTrack();
       if (!track) {
         document.getElementById('playerCover').src = COVERS[0];
@@ -3161,6 +3302,7 @@
     async function loadHostedCatalog() {
       if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') {
         openSharedTrackFromUrl();
+        resumeFromSaved();
         return;
       }
       try {
@@ -3188,6 +3330,7 @@
       } catch (e) {}
       renderAll();
       openSharedTrackFromUrl();
+      resumeFromSaved();
     }
 
     let isDarkTheme = true;
@@ -3395,6 +3538,11 @@
     if (PUBLIC_LISTENER_ONLY) switchView('home');
     renderAll();
     loadSharePageIds();
+    setupMediaSession();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveResumePoint(true);
+    });
+    window.addEventListener('pagehide', () => saveResumePoint(true));
     loadHostedCatalog();
   </script>
 
