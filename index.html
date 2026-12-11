@@ -102,7 +102,7 @@
         <!-- Search Bar -->
         <div class="relative flex-1 min-w-0 max-w-md">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" class="lucide lucide-search w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-          <input type="text" id="searchInput" placeholder="Search tracks, albums, or genres..." class="w-full min-w-0 pl-9 pr-8 py-2 bg-slate-100 dark:bg-dark-raised/90 hover:bg-slate-200/70 dark:hover:bg-dark-raisedHover focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-cobalt-500 rounded-full text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none transition-all">
+          <input type="text" id="searchInput" placeholder="Search" class="w-full min-w-0 pl-8 pr-2 py-2 bg-slate-100 dark:bg-dark-raised/90 hover:bg-slate-200/70 dark:hover:bg-dark-raisedHover focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-cobalt-500 rounded-full text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none transition-all">
           <button type="button" id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-300">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-3.5 h-3.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
           </button>
@@ -127,13 +127,13 @@
       </header>
 
       <!-- Mobile Tab Bar -->
-      <div class="flex md:hidden border-b border-slate-200 dark:border-dark-line dark:border-white/10 bg-white dark:bg-dark-page px-2 py-1.5 gap-1 overflow-x-auto">
-        <button type="button" data-nav="home" class="mobile-nav-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs transition-colors font-medium text-slate-600 dark:text-slate-300">I AM P389</button>
-        <button type="button" data-nav="various" class="mobile-nav-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs transition-colors font-medium text-slate-600 dark:text-slate-300">Various Artists</button>
-        <button type="button" data-nav="submit" class="mobile-nav-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs transition-colors font-medium text-slate-600 dark:text-slate-300">Submit</button>
-        <button type="button" data-nav="playlists" class="mobile-nav-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs transition-colors font-medium text-slate-600 dark:text-slate-300">Playlists</button>
-        <button type="button" data-nav="upload" id="mobileNavUploadBtn" class="mobile-nav-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs transition-colors font-medium text-slate-600 dark:text-slate-300">Upload</button>
-        <button type="button" data-nav="share" id="mobileNavShareBtn" class="mobile-nav-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs transition-colors font-semibold bg-cobalt-50 dark:bg-cobalt-500/20 text-cobalt-600 dark:text-cobalt-300">Share</button>
+      <div class="flex md:hidden items-center justify-between border-b border-slate-200 dark:border-dark-line dark:border-white/10 bg-white dark:bg-dark-page px-2 py-1.5 gap-0.5">
+        <button type="button" data-nav="home" class="mobile-nav-btn flex-initial min-w-0 truncate px-1 py-1.5 rounded-lg text-[11px] transition-colors font-medium text-slate-600 dark:text-slate-300">I AM P389</button>
+        <button type="button" data-nav="various" class="mobile-nav-btn flex-initial min-w-0 truncate px-1 py-1.5 rounded-lg text-[11px] transition-colors font-medium text-slate-600 dark:text-slate-300"><span class="min-[380px]:hidden">Various</span><span class="hidden min-[380px]:inline">Various Artists</span></button>
+        <button type="button" data-nav="submit" class="mobile-nav-btn flex-initial min-w-0 truncate px-1 py-1.5 rounded-lg text-[11px] transition-colors font-medium text-slate-600 dark:text-slate-300">Submit</button>
+        <button type="button" data-nav="playlists" class="mobile-nav-btn flex-initial min-w-0 truncate px-1 py-1.5 rounded-lg text-[11px] transition-colors font-medium text-slate-600 dark:text-slate-300">Playlists</button>
+        <button type="button" data-nav="upload" id="mobileNavUploadBtn" class="mobile-nav-btn flex-initial min-w-0 truncate px-1 py-1.5 rounded-lg text-[11px] transition-colors font-medium text-slate-600 dark:text-slate-300">Upload</button>
+        <button type="button" data-nav="share" id="mobileNavShareBtn" class="mobile-nav-btn flex-initial min-w-0 truncate px-1 py-1.5 rounded-lg text-[11px] transition-colors font-semibold bg-cobalt-50 dark:bg-cobalt-500/20 text-cobalt-600 dark:text-cobalt-300">Share</button>
       </div>
 
       <!-- View Container -->
@@ -2045,7 +2045,7 @@
 
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const active = btn.getAttribute('data-nav') === view;
-        btn.className = `mobile-nav-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs transition-colors ${active ? 'font-semibold bg-cobalt-50 dark:bg-cobalt-500/20 text-cobalt-600 dark:text-cobalt-300' : 'font-medium text-slate-600 dark:text-slate-300'}`;
+        btn.className = `mobile-nav-btn flex-initial min-w-0 truncate px-1 py-1.5 rounded-lg text-[11px] transition-colors ${active ? 'font-semibold bg-cobalt-50 dark:bg-cobalt-500/20 text-cobalt-600 dark:text-cobalt-300' : 'font-medium text-slate-600 dark:text-slate-300'}`;
         if (active) btn.scrollIntoView({ block: 'nearest', inline: 'center' });
       });
     }
