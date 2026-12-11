@@ -2070,6 +2070,13 @@
 
     let sharePageIds = null;
     async function loadSharePageIds() {
+      const embeddedIds = readEmbeddedJson('embeddedShareIds');
+      if (embeddedIds && Array.isArray(embeddedIds.ids)) {
+        sharePageIds = new Set(embeddedIds.ids);
+        mediaSessionTrackId = null;
+        updateMediaSession();
+        return;
+      }
       try {
         const res = await fetch('./tracks/share-pages.json', { cache: 'no-store' });
         if (res.ok) {
@@ -3076,6 +3083,24 @@
       return tailwindCssPromise;
     }
 
+    function readEmbeddedJson(id) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      try { return JSON.parse(el.textContent); } catch (e) { return null; }
+    }
+
+    let lucideInlinePromise = null;
+    function ensureLucideInline() {
+      if (window.__lucideInline) return Promise.resolve(window.__lucideInline);
+      if (!lucideInlinePromise) {
+        lucideInlinePromise = fetch('https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js')
+          .then(r => (r.ok ? r.text() : ''))
+          .then(t => { if (t) window.__lucideInline = t; return t || ''; })
+          .catch(() => '');
+      }
+      return lucideInlinePromise;
+    }
+
     async function buildCleanExportHtml(listenerOnly) {
       const css = await ensureTailwindCss();
       const clone = document.documentElement.cloneNode(true);
@@ -3096,6 +3121,32 @@
         const isAppScript = src.includes('cdn.tailwindcss.com') || src.includes('unpkg.com/lucide') || text.includes('tailwind.config') || text.includes('PUBLIC_LISTENER_ONLY');
         if (!isAppScript) sc.remove();
       });
+      // Embed the icon library, the catalog and the playlist data so the file works offline
+      const lucideSrc = await ensureLucideInline();
+      const cloneIcons = clone.querySelector('script[src*="unpkg.com/lucide"]');
+      if (cloneIcons && lucideSrc) {
+        const inlineIcons = document.createElement('script');
+        inlineIcons.textContent = lucideSrc;
+        cloneIcons.replaceWith(inlineIcons);
+      }
+      const exportBody = clone.querySelector('body');
+      if (exportBody) {
+        const catalogTag = document.createElement('script');
+        catalogTag.type = 'application/json';
+        catalogTag.id = 'embeddedCatalog';
+        catalogTag.textContent = JSON.stringify(state).replace(/</g, '\\u003c');
+        const variousTag = document.createElement('script');
+        variousTag.type = 'application/json';
+        variousTag.id = 'embeddedVarious';
+        variousTag.textContent = JSON.stringify(variousState).replace(/</g, '\\u003c');
+        const idsTag = document.createElement('script');
+        idsTag.type = 'application/json';
+        idsTag.id = 'embeddedShareIds';
+        idsTag.textContent = JSON.stringify({ ids: sharePageIds ? [...sharePageIds] : [] });
+        exportBody.insertBefore(idsTag, exportBody.firstChild);
+        exportBody.insertBefore(variousTag, exportBody.firstChild);
+        exportBody.insertBefore(catalogTag, exportBody.firstChild);
+      }
       let html = '<!DOCTYPE html>\n' + clone.outerHTML;
       if (listenerOnly) {
         html = html.replace('const PUBLIC_LISTENER_ONLY = false;', 'const PUBLIC_LISTENER_ONLY = true;');
@@ -3255,6 +3306,20 @@
     });
 
     async function loadHostedCatalog() {
+      const embeddedCatalog = readEmbeddedJson('embeddedCatalog');
+      if (embeddedCatalog && Array.isArray(embeddedCatalog.tracks)) {
+        const localPlaylists = Array.isArray(state.playlists) ? state.playlists : [];
+        const embeddedPlaylists = Array.isArray(embeddedCatalog.playlists) ? embeddedCatalog.playlists : [];
+        const mergedIds = new Set(embeddedPlaylists.map(p => p.id));
+        state = { ...embeddedCatalog, playlists: [...embeddedPlaylists, ...localPlaylists.filter(p => !mergedIds.has(p.id))] };
+        const embeddedVarious = readEmbeddedJson('embeddedVarious');
+        if (embeddedVarious && Array.isArray(embeddedVarious.tracks)) variousState = embeddedVarious;
+        currentTrackId = state.tracks[0]?.id || null;
+        renderAll();
+        openSharedTrackFromUrl();
+        resumeFromSaved();
+        return;
+      }
       if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') {
         openSharedTrackFromUrl();
         resumeFromSaved();
