@@ -2,8 +2,19 @@
 # Rebuild share pages, cover cards and sitemap when catalog data changes.
 set -e
 
-needs=0
+# Rebuild the Tailwind stylesheet when markup or the build config changes.
 changed=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -x node_modules/.bin/tailwindcss ]; then
+  case "$changed" in
+    *index.html*|*studio.html*|*src/input.css*|*tailwind.config.js*)
+      node_modules/.bin/tailwindcss -i src/input.css -o assets/tailwind.css --minify >/dev/null
+      git add assets/tailwind.css
+      echo "pre-commit: rebuilt assets/tailwind.css"
+      ;;
+  esac
+fi
+
+needs=0
 case "$changed" in
   *catalog.json*|*various-artists.json*) needs=1 ;;
 esac
