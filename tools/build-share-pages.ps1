@@ -189,10 +189,9 @@ function Make-Page($track, [string]$artist, [string]$base) {
   <img src="../covers/$id.jpg" alt="$(Html $title) cover art">
   <h1>$(Html $title)</h1>
   <p>$(Html $artist) &middot; $(Html $album)</p>
-$lenLine  <p>Opening the player...</p>
+$lenLine  <p>Open the player to listen.</p>
   <a href="$listenUrl">Open the player</a>
 </main>
-<script>window.location.replace('$listenUrl');</script>
 </body>
 </html>
 "@
