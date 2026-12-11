@@ -713,8 +713,6 @@
                   <p id="artistBioHeading" class="text-sm text-cobalt-100/90 mt-1 max-w-xl">Original tracks, demos, and releases — hosted and streamed directly.</p>
                   <div class="flex flex-wrap items-center gap-4 mt-3 text-xs text-cobalt-200 font-medium">
                     <span id="heroTrackCount">0 tracks</span>
-                    <span>•</span>
-                    <span id="heroTotalPlays">0 plays</span>
                   </div>
                 </div>
               </div>
@@ -753,8 +751,7 @@
             <div class="hidden sm:grid grid-cols-12 gap-4 px-5 py-2.5 bg-slate-50 dark:bg-slate-900/60/70 dark:bg-slate-900/80 border-b border-slate-100 dark:border-slate-800/80 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               <div class="col-span-1 text-center">#</div>
               <div class="col-span-5">Title</div>
-              <div class="col-span-3">Release / Genre</div>
-              <div class="col-span-1 text-right">Plays</div>
+              <div class="col-span-4">Release / Genre</div>
               <div class="col-span-2 text-right">Duration</div>
             </div>
 
@@ -798,8 +795,6 @@
                   <p class="text-sm text-cobalt-100/90 mt-1 max-w-xl">Curated tracks, collaborations, and guest releases from multiple artists.</p>
                   <div class="flex flex-wrap items-center gap-4 mt-3 text-xs text-cobalt-200 font-medium">
                     <span id="variousTrackCount">0 tracks</span>
-                    <span>•</span>
-                    <span id="variousTotalPlays">0 plays</span>
                   </div>
                 </div>
               </div>
@@ -826,8 +821,7 @@
             <div class="hidden sm:grid grid-cols-12 gap-4 px-5 py-2.5 bg-slate-50 dark:bg-slate-900/60/70 dark:bg-slate-900/80 border-b border-slate-100 dark:border-slate-800/80 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               <div class="col-span-1 text-center">#</div>
               <div class="col-span-5">Title</div>
-              <div class="col-span-3">Release / Genre</div>
-              <div class="col-span-1 text-right">Plays</div>
+              <div class="col-span-4">Release / Genre</div>
               <div class="col-span-2 text-right">Duration</div>
             </div>
 
@@ -1882,6 +1876,18 @@
 
     htmlAudio.addEventListener('ended', handleTrackEnded);
 
+    htmlAudio.addEventListener('loadedmetadata', () => {
+      const track = getCurrentTrack();
+      if (!track || !isFinite(htmlAudio.duration) || htmlAudio.duration <= 0) return;
+      const real = Math.round(htmlAudio.duration);
+      if (real !== track.duration) {
+        track.duration = real;
+        updateProgressUI();
+        renderTracks();
+        renderVarious();
+      }
+    });
+
     // ==================== RENDER FUNCTIONS ====================
     function renderAll() {
       renderHeroStats();
@@ -1901,8 +1907,6 @@
       document.getElementById('artistNameHeading').textContent = state.profile.name;
       document.getElementById('artistBioHeading').textContent = state.profile.bio;
       document.getElementById('heroTrackCount').textContent = `${state.tracks.length} track${state.tracks.length === 1 ? '' : 's'}`;
-      const totalPlays = state.tracks.reduce((sum, t) => sum + (t.plays || 0), 0);
-      document.getElementById('heroTotalPlays').textContent = `${totalPlays.toLocaleString()} plays`;
 
 
       const slug = state.profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'artist';
@@ -2061,14 +2065,9 @@
             </div>
 
             <!-- Album / Genre -->
-            <div class="hidden sm:block sm:col-span-3 min-w-0">
+            <div class="hidden sm:block sm:col-span-4 min-w-0">
               <div class="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">${escapeHtml(track.album || 'Single')}</div>
               <div class="text-[11px] text-slate-400 truncate">${escapeHtml(track.genre || 'Music')}</div>
-            </div>
-
-            <!-- Plays -->
-            <div class="hidden sm:block sm:col-span-1 text-right text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-              ${(track.plays || 0).toLocaleString()}
             </div>
 
             <!-- Actions & Duration -->
@@ -2316,10 +2315,7 @@
 
     function renderVarious() {
       const countEl = document.getElementById('variousTrackCount');
-      const playsEl = document.getElementById('variousTotalPlays');
       if (countEl) countEl.textContent = `${variousState.tracks.length} track${variousState.tracks.length === 1 ? '' : 's'}`;
-      const totalPlays = variousState.tracks.reduce((sum, t) => sum + (t.plays || 0), 0);
-      if (playsEl) playsEl.textContent = `${totalPlays.toLocaleString()} plays`;
 
       // Genre pills
       const genres = ['All', ...new Set(variousState.tracks.map(t => t.genre).filter(Boolean))];
@@ -2393,11 +2389,10 @@
                 <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(track.artist || 'Various Artist')} ${track.audioType === 'blob' || track.audioType === 'url' ? '• <span class="text-cobalt-600 font-medium">Audio</span>' : ''}</div>
               </div>
             </div>
-            <div class="hidden sm:block sm:col-span-3 min-w-0">
+            <div class="hidden sm:block sm:col-span-4 min-w-0">
               <div class="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">${escapeHtml(track.album || 'Single')}</div>
               <div class="text-[11px] text-slate-400 truncate">${escapeHtml(track.genre || 'Music')}</div>
             </div>
-            <div class="hidden sm:block sm:col-span-1 text-right text-xs text-slate-500 dark:text-slate-400 tabular-nums">${(track.plays || 0).toLocaleString()}</div>
             <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-1.5 sm:gap-2">
               <button type="button" data-action="like" data-id="${track.id}" title="Like" class="p-1.5 rounded-lg ${track.liked ? 'text-cobalt-600' : 'text-slate-300 hover:text-cobalt-600'} transition-colors"><i data-lucide="heart" class="w-4 h-4 ${track.liked ? 'fill-current' : ''}"></i></button>
               <button type="button" data-action="share" data-id="${track.id}" title="Share track" class="p-1.5 rounded-lg text-slate-400 hover:text-cobalt-600 transition-colors"><i data-lucide="share-2" class="w-4 h-4"></i></button>
