@@ -2974,7 +2974,8 @@
       if (cssLink && css) {
         const styleEl = document.createElement('style');
         styleEl.id = 'tailwindCssInline';
-        styleEl.textContent = css;
+        // The stylesheet lives in assets/, so its relative picture paths need that folder.
+        styleEl.textContent = css.replace(/url\(["']?hero\.jpg["']?\)/g, 'url("assets/hero.jpg")');
         cssLink.replaceWith(styleEl);
       }
       ['tracksList', 'albumsGrid', 'playlistsGrid', 'sidebarPlaylistsList', 'genreFilters', 'presetCoverPicker', 'queueList'].forEach(id => {
