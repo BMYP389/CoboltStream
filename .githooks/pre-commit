@@ -16,7 +16,11 @@ fi
 
 needs=0
 case "$changed" in
-  *catalog.json*|*various-artists.json*) needs=1 ;;
+  *catalog.json*|*various-artists.json*)
+    needs=1
+    node tools/split-covers.js
+    git add catalog.json various-artists.json covers
+    ;;
 esac
 if [ ! -f tracks/share-pages.json ]; then needs=1; fi
 if [ "$needs" -eq 0 ]; then exit 0; fi

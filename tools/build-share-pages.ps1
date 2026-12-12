@@ -59,9 +59,21 @@ function Wrap-Text($g, [string]$text, $font, [single]$maxWidth, [int]$maxLines) 
   return ,@($lines)
 }
 
-function Make-Card([string]$dataUrl, [string]$title, [string]$artist, [string]$album, [string]$outPath) {
-  $bytes = [Convert]::FromBase64String($dataUrl.Split(',')[1])
-  $ms = New-Object System.IO.MemoryStream(, $bytes)
+function Make-Card([string]$coverSrc, [string]$title, [string]$artist, [string]$album, [string]$outPath) {
+  # The cover is a file path, a 'preset:N' value, or (older data) a base64 data URL.
+  if ($coverSrc -like 'preset:*') {
+    $coverSrc = 'covers/presets/preset-{0:D2}.jpg' -f ([int]$coverSrc.Split(':')[1] + 1)
+  }
+  if ([string]::IsNullOrWhiteSpace($coverSrc)) { $coverSrc = 'covers/default-cover.jpg' }
+
+  if ($coverSrc.StartsWith('data:')) {
+    $bytes = [Convert]::FromBase64String($coverSrc.Split(',')[1])
+    $ms = New-Object System.IO.MemoryStream(, $bytes)
+  } else {
+    $coverFile = Join-Path $root ($coverSrc -replace '^[.][/\\]', '')
+    if (-not (Test-Path $coverFile)) { $coverFile = Join-Path $root 'covers/default-cover.jpg' }
+    $ms = New-Object System.IO.MemoryStream(, [System.IO.File]::ReadAllBytes($coverFile))
+  }
   $cover = [System.Drawing.Image]::FromStream($ms)
 
   $w = 1200; $h = 630
