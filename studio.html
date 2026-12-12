@@ -692,7 +692,7 @@
 
         <div class="player-progress">
           <span id="currentTimeLabel" class="text-right">0:00</span>
-          <input type="range" id="seekSlider" min="0" max="100" value="0" class="cobalt-range" aria-label="Seek progress">
+          <input type="range" id="seekSlider" min="0" max="100" step="1" value="0" class="cobalt-range" aria-label="Seek in the track" aria-valuetext="0:00 of 0:00">
           <span id="totalTimeLabel">0:00</span>
         </div>
       </div>
@@ -2196,6 +2196,8 @@
       const seekSlider = document.getElementById('seekSlider');
       seekSlider.value = pct;
       seekSlider.style.setProperty('--seek', pct + '%');
+      // A screen reader hears the time, not a number from 0 to 100.
+      seekSlider.setAttribute('aria-valuetext', formatTime(currentTime) + ' of ' + formatTime(dur));
       document.getElementById('currentTimeLabel').textContent = formatTime(currentTime);
       document.getElementById('totalTimeLabel').textContent = formatTime(dur);
       const cSeek = document.getElementById('cinemaSeekSlider');
@@ -2548,15 +2550,44 @@
       showToast(`Repeat: ${repeatMode}`);
     });
 
-    document.getElementById('seekSlider').addEventListener('input', (e) => {
+    // Move the play head to a time in seconds. The slider, the arrow keys and
+    // the keys on the page all come through here.
+    function seekToTime(seconds) {
       const track = getCurrentTrack();
       if (!track) return;
-      const pct = Number(e.target.value) / 100;
-      currentTime = Math.floor(pct * (track.duration || 1));
+      const dur = track.duration || 0;
+      currentTime = Math.max(0, Math.min(dur, Math.round(seconds)));
       if ((track.audioType === 'blob' || track.audioType === 'url') && htmlAudio.src) {
         htmlAudio.currentTime = currentTime;
       }
       updateProgressUI();
+    }
+
+    function speakTime() {
+      const track = getCurrentTrack();
+      if (!track) return;
+      announce(formatTime(currentTime) + ' of ' + formatTime(track.duration || 0));
+    }
+
+    document.getElementById('seekSlider').addEventListener('input', (e) => {
+      const track = getCurrentTrack();
+      if (!track) return;
+      seekToTime((Number(e.target.value) / 100) * (track.duration || 1));
+    });
+
+    // On the slider, the arrows move 5 seconds and Home and End jump to the ends.
+    document.getElementById('seekSlider').addEventListener('keydown', (e) => {
+      const track = getCurrentTrack();
+      if (!track) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        seekToTime(currentTime + (e.key === 'ArrowLeft' ? -5 : 5));
+        speakTime();
+      } else if (e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        seekToTime(e.key === 'Home' ? 0 : (track.duration || 0));
+        speakTime();
+      }
     });
 
     document.getElementById('volumeSlider').addEventListener('input', (e) => {
@@ -2572,6 +2603,36 @@
       htmlAudio.volume = isMuted ? 0 : volume;
       if (masterGain && audioCtx) masterGain.gain.setValueAtTime(isMuted ? 0 : volume * 0.22, audioCtx.currentTime);
       updateVolumeIcon();
+    });
+
+    // Player keys that work anywhere on the page: Space, the arrows and M.
+    // A key inside a field or on a button keeps its usual meaning.
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const active = document.activeElement;
+      const tag = active ? active.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (active && active.isContentEditable)) return;
+      // A dialog on screen keeps the keys for itself.
+      const dialogOpen = [...document.querySelectorAll('[id$="Modal"]')]
+        .some(m => m.id !== 'cinemaModal' && !m.classList.contains('hidden'));
+      if (dialogOpen) return;
+      const track = getCurrentTrack();
+      if (!track) return;
+      const onControl = tag === 'BUTTON' || tag === 'A';
+      if (e.key === ' ' || e.key === 'Spacebar') {
+        if (onControl) return;
+        e.preventDefault();
+        document.getElementById('playPauseBtn').click();
+        setTimeout(() => announce(isPlaying ? 'Playing ' + track.title : 'Paused'), 250);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        seekToTime(currentTime + (e.key === 'ArrowLeft' ? -5 : 5));
+        speakTime();
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        document.getElementById('muteBtn').click();
+        announce(isMuted ? 'Muted' : 'Sound on');
+      }
     });
 
     function updateVolumeIcon() {
