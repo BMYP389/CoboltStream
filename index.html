@@ -132,7 +132,7 @@
         <!-- Search Bar -->
         <div class="relative flex-1 min-w-0 max-w-md">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" class="lucide lucide-search w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-          <input type="text" id="searchInput" placeholder="Search" class="w-full min-w-0 pl-8 pr-2 py-2 bg-slate-100 dark:bg-dark-raised/90 hover:bg-slate-200/70 dark:hover:bg-dark-raisedHover focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-cobalt-500 rounded-full text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none transition-all">
+          <input type="search" id="searchInput" aria-label="Search tracks" placeholder="Search" class="w-full min-w-0 pl-8 pr-2 py-2 bg-slate-100 dark:bg-dark-raised/90 hover:bg-slate-200/70 dark:hover:bg-dark-raisedHover focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-cobalt-500 rounded-full text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none transition-all">
           <button type="button" id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-300">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-3.5 h-3.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
           </button>
@@ -244,7 +244,7 @@
               </div>
               <!-- Genre Filter Pills + Sort -->
               <div class="flex flex-wrap items-center gap-1.5">
-                <div id="genreFilters" class="flex flex-wrap items-center gap-1.5"></div>
+                <div id="genreFilters" role="group" aria-label="Filter tracks by genre" class="flex flex-wrap items-center gap-1.5"></div>
                 <div role="group" aria-label="Sort tracks" class="inline-flex items-center rounded-full bg-slate-100 dark:bg-dark-raised border border-slate-200 dark:border-dark-line p-0.5">
                   <button type="button" data-sort-tracks="newest" aria-pressed="true" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors">Newest</button>
                   <button type="button" data-sort-tracks="name" aria-pressed="false" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors">Name</button>
@@ -330,7 +330,7 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Music from featured and contributing artists.</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <div id="variousGenreFilters" class="flex flex-wrap items-center gap-1.5"><button type="button" data-v-genre="All" class="v-genre-pill px-3 py-1 rounded-full text-xs font-semibold transition-colors bg-cobalt-600 text-white">All</button></div>
+                <div id="variousGenreFilters" role="group" aria-label="Filter Various Artists tracks by genre" class="flex flex-wrap items-center gap-1.5"><button type="button" data-v-genre="All" aria-pressed="true" class="v-genre-pill px-3 py-1 rounded-full text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-dark-page bg-cobalt-600 text-white">All</button></div>
                 <div role="group" aria-label="Sort Various Artists tracks" class="inline-flex items-center rounded-full bg-slate-100 dark:bg-dark-raised border border-slate-200 dark:border-dark-line p-0.5">
                   <button type="button" data-sort-various="newest" aria-pressed="true" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors">Newest</button>
                   <button type="button" data-sort-various="name" aria-pressed="false" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors">Name</button>
@@ -1417,7 +1417,7 @@
     function setSortPills(attr, value) {
       document.querySelectorAll('[' + attr + ']').forEach(btn => {
         const on = btn.getAttribute(attr) === value;
-        btn.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${on ? 'bg-white dark:bg-dark-panel text-cobalt-600 dark:text-cobalt-300 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-cobalt-600 dark:hover:text-cobalt-300'}`;
+        btn.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-dark-page ${on ? 'bg-white dark:bg-dark-panel text-cobalt-600 dark:text-cobalt-300 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-cobalt-600 dark:hover:text-cobalt-300'}`;
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     }
@@ -1475,10 +1475,10 @@
       grid.innerHTML = albums.map(alb => {
         const isSelected = activeAlbum === alb.name;
         return `
-          <div data-album="${escapeHtml(alb.name)}" class="album-card cursor-pointer group text-left bg-white dark:bg-dark-panel rounded-xl p-2 border ${isSelected ? 'border-cobalt-600 ring-2 ring-cobalt-600/20' : 'border-slate-200 dark:border-dark-line hover:border-cobalt-300'} shadow-sm transition-all">
+          <div data-album="${escapeHtml(alb.name)}" role="button" tabindex="0" aria-pressed="${isSelected ? 'true' : 'false'}" aria-label="${escapeHtml(alb.name)}, ${alb.count} track${alb.count === 1 ? '' : 's'}. ${isSelected ? 'Showing only this release' : 'Show only this release'}" class="album-card cursor-pointer group text-left bg-white dark:bg-dark-panel rounded-xl p-2 border ${isSelected ? 'border-cobalt-600 ring-2 ring-cobalt-600/20' : 'border-slate-200 dark:border-dark-line hover:border-cobalt-300'} shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-dark-page">
             <div class="relative aspect-square rounded-lg overflow-hidden bg-slate-100 dark:bg-dark-raised/90">
               <img src="${alb.cover}" alt="${escapeHtml(alb.name)}" width="400" height="400" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-              <button type="button" data-album-play="${escapeHtml(alb.name)}" title="Play ${escapeHtml(alb.name)}" class="absolute bottom-1.5 right-1.5 w-8 h-8 rounded-full bg-cobalt-600 hover:bg-cobalt-500 text-white flex items-center justify-center shadow-md opacity-95 sm:opacity-0 sm:group-hover:opacity-100 sm:translate-y-1 sm:group-hover:translate-y-0 transition-all">
+              <button type="button" data-album-play="${escapeHtml(alb.name)}" aria-label="Play ${escapeHtml(alb.name)}" title="Play ${escapeHtml(alb.name)}" class="absolute bottom-1.5 right-1.5 w-8 h-8 rounded-full bg-cobalt-600 hover:bg-cobalt-500 text-white flex items-center justify-center shadow-md opacity-95 sm:opacity-0 sm:group-hover:opacity-100 sm:translate-y-1 sm:group-hover:translate-y-0 transition-all">
                 <i data-lucide="play" class="w-3.5 h-3.5 fill-current ml-0.5"></i>
               </button>
             </div>
@@ -1491,12 +1491,26 @@
       }).join('');
 
       grid.querySelectorAll('.album-card').forEach(card => {
-        card.addEventListener('click', () => {
+        const chooseAlbum = () => {
           const albName = card.getAttribute('data-album');
+          const keepFocus = document.activeElement === card;
           activeAlbum = activeAlbum === albName ? null : albName;
           renderAlbums();
           renderTracks();
+          // The card is rebuilt, so put the keyboard focus back on it.
+          if (keepFocus) {
+            const again = Array.from(grid.querySelectorAll('.album-card'))
+              .find(c => c.getAttribute('data-album') === albName);
+            if (again) again.focus();
+          }
           if (window.lucide) lucide.createIcons();
+        };
+        card.addEventListener('click', chooseAlbum);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            e.preventDefault();
+            chooseAlbum();
+          }
         });
       });
 
@@ -1528,7 +1542,7 @@
       container.innerHTML = genres.map(g => {
         const active = activeGenre === g;
         return `
-          <button type="button" data-genre="${escapeHtml(g)}" class="genre-pill px-3 py-1 rounded-full text-xs font-semibold transition-colors ${active ? 'bg-cobalt-600 text-white' : 'bg-slate-100 dark:bg-dark-raised/90 text-slate-600 dark:text-slate-300 hover:bg-cobalt-50 hover:text-cobalt-600'}">
+          <button type="button" data-genre="${escapeHtml(g)}" aria-pressed="${active ? 'true' : 'false'}" class="genre-pill px-3 py-1 rounded-full text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-dark-page ${active ? 'bg-cobalt-600 text-white' : 'bg-slate-100 dark:bg-dark-raised/90 text-slate-600 dark:text-slate-300 hover:bg-cobalt-50 hover:text-cobalt-600'}">
             ${escapeHtml(g)}
           </button>
         `;
@@ -1539,6 +1553,10 @@
           activeGenre = btn.getAttribute('data-genre');
           renderGenreFilters();
           renderTracks();
+          // The pills are rebuilt, so put the keyboard focus back.
+          const again = Array.from(container.querySelectorAll('.genre-pill'))
+            .find(b => b.getAttribute('data-genre') === activeGenre);
+          if (again) again.focus();
           if (window.lucide) lucide.createIcons();
         });
       });
@@ -1909,12 +1927,16 @@
       if (genreBox) {
         genreBox.innerHTML = genres.map(g => {
           const active = activeVariousGenre === g;
-          return `<button type="button" data-v-genre="${escapeHtml(g)}" class="v-genre-pill px-3 py-1 rounded-full text-xs font-semibold transition-colors ${active ? 'bg-cobalt-600 text-white' : 'bg-slate-100 dark:bg-dark-raised/90 text-slate-600 dark:text-slate-300 hover:bg-cobalt-50 hover:text-cobalt-600'}">${escapeHtml(g)}</button>`;
+          return `<button type="button" data-v-genre="${escapeHtml(g)}" aria-pressed="${active ? 'true' : 'false'}" class="v-genre-pill px-3 py-1 rounded-full text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-dark-page ${active ? 'bg-cobalt-600 text-white' : 'bg-slate-100 dark:bg-dark-raised/90 text-slate-600 dark:text-slate-300 hover:bg-cobalt-50 hover:text-cobalt-600'}">${escapeHtml(g)}</button>`;
         }).join('');
         genreBox.querySelectorAll('.v-genre-pill').forEach(btn => {
           btn.addEventListener('click', () => {
             activeVariousGenre = btn.getAttribute('data-v-genre');
             renderVarious();
+            // The pills are rebuilt, so put the keyboard focus back.
+            const again = Array.from(genreBox.querySelectorAll('.v-genre-pill'))
+              .find(b => b.getAttribute('data-v-genre') === activeVariousGenre);
+            if (again) again.focus();
           });
         });
       }
