@@ -23,6 +23,14 @@ case "$changed" in
     ;;
 esac
 
+# Stop the commit when the two pages drift apart or a colour fails contrast.
+case "$changed" in
+  *studio.html*|*index.html*|*tailwind.config.js*|*src/input.css*|*tools/check-build.js*|*tools/check-contrast.js*)
+    node tools/check-build.js
+    node tools/check-contrast.js
+    ;;
+esac
+
 # Keep the install colours in the manifest equal to the page colour.
 case "$changed" in
   *tailwind.config.js*)

@@ -28,7 +28,7 @@ const light = {
     border: 'rgba(15, 23, 42, 0.10)',
     shadow: '0 -4px 24px rgba(15, 23, 42, 0.08)',
     title: '#0F172A',
-    muted: '#64748B',
+    muted: '#5B6573',
     icon: '#475569',
     track: '#CBD5E1',
     accent: '#0047AB'

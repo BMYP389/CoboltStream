@@ -51,13 +51,18 @@
       }
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
+  <!-- The font comes from assets/fonts/ through assets/tailwind.css. The icon
+       script is a copy in assets/, so the page needs no other site. -->
+  <script src="assets/lucide.min.js" data-lucide-lib></script>
 
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 dark:bg-dark-page text-slate-900 dark:text-dark-text overflow-x-hidden">
+
+  <!-- The first Tab stop: jump past the sidebar and the search to the track list. -->
+  <a href="#tracksList" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-cobalt-600 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg">Skip to the track list</a>
+
+  <!-- A quiet line that a screen reader reads out when the list changes. -->
+  <div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <!-- App Shell -->
   <div class="flex-1 flex min-h-0 pb-44 md:pb-36">
@@ -261,7 +266,7 @@
             </div>
 
             <!-- Tracks Container -->
-            <div id="tracksList" class="space-y-0.5 p-1.5"></div>
+            <div id="tracksList" tabindex="-1" class="space-y-0.5 p-1.5 outline-none"></div>
 
             <!-- Empty State -->
             
@@ -1439,6 +1444,7 @@
         trackSort = btn.getAttribute('data-sort-tracks');
         saveSort('cobaltstream_track_sort', trackSort);
         renderTracks();
+        announce('Sorted by ' + (trackSort === 'name' ? 'name' : 'newest first') + '. ' + trackListSummary());
       });
     });
 
@@ -1497,6 +1503,7 @@
           activeAlbum = activeAlbum === albName ? null : albName;
           renderAlbums();
           renderTracks();
+          announce(trackListSummary());
           // The card is rebuilt, so put the keyboard focus back on it.
           if (keepFocus) {
             const again = Array.from(grid.querySelectorAll('.album-card'))
@@ -1553,6 +1560,7 @@
           activeGenre = btn.getAttribute('data-genre');
           renderGenreFilters();
           renderTracks();
+          announce(trackListSummary());
           // The pills are rebuilt, so put the keyboard focus back.
           const again = Array.from(container.querySelectorAll('.genre-pill'))
             .find(b => b.getAttribute('data-genre') === activeGenre);
@@ -1603,6 +1611,30 @@
       const rows = byId("tracksSkeleton");
       if (albums) { albums.classList.add("hidden"); albums.classList.remove("grid"); }
       if (rows) rows.classList.add("hidden");
+    }
+
+    // A short line of text for the status region, so a screen reader hears the
+    // result of a filter, a sort or a search instead of silence.
+    let announceTimer = null;
+    function announce(message) {
+      const box = document.getElementById('srStatus');
+      if (!box || !message) return;
+      box.textContent = '';
+      clearTimeout(announceTimer);
+      announceTimer = setTimeout(() => { box.textContent = message; }, 150);
+    }
+
+    function trackListSummary() {
+      const shown = getFilteredTracks().length;
+      const total = state.tracks.length;
+      const parts = [];
+      if (activeAlbum) parts.push('release ' + activeAlbum);
+      if (activeGenre && activeGenre !== 'All') parts.push('genre ' + activeGenre);
+      if (searchQuery) parts.push('search ' + searchQuery);
+      const reason = parts.length ? ', ' + parts.join(', ') : '';
+      if (shown === 0) return 'No tracks match' + reason;
+      if (!parts.length) return 'Showing all ' + shown + ' tracks';
+      return 'Showing ' + shown + ' of ' + total + ' tracks' + reason;
     }
 
     function renderTracks() {
@@ -2401,6 +2433,7 @@
       if (currentView !== 'home' && currentView !== 'various' && currentView !== 'submit') switchView('home');
       renderTracks();
       renderVarious();
+      announce(trackListSummary());
     });
     clearSearchBtn.addEventListener('click', () => {
       searchQuery = '';
@@ -2408,6 +2441,7 @@
       clearSearchBtn.classList.add('hidden');
       renderTracks();
       renderVarious();
+      announce(trackListSummary());
     });
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
       searchQuery = '';
@@ -3156,7 +3190,7 @@
     function ensureLucideInline() {
       if (window.__lucideInline) return Promise.resolve(window.__lucideInline);
       if (!lucideInlinePromise) {
-        lucideInlinePromise = fetch('https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js')
+        lucideInlinePromise = fetch('assets/lucide.min.js')
           .then(r => (r.ok ? r.text() : ''))
           .then(t => { if (t) window.__lucideInline = t; return t || ''; })
           .catch(() => '');
@@ -3171,8 +3205,10 @@
       if (cssLink && css) {
         const styleEl = document.createElement('style');
         styleEl.id = 'tailwindCssInline';
-        // The stylesheet lives in assets/, so its relative picture paths need that folder.
-        styleEl.textContent = css.replace(/url\(["']?hero\.jpg["']?\)/g, 'url("assets/hero.jpg")');
+        // The stylesheet lives in assets/, so its relative picture and font paths need that folder.
+        styleEl.textContent = css
+          .replace(/url\(["']?hero\.jpg["']?\)/g, 'url("assets/hero.jpg")')
+          .replace(/url\((['"])?fonts\//g, 'url($1assets/fonts/');
         cssLink.replaceWith(styleEl);
       }
       ['tracksList', 'albumsGrid', 'playlistsGrid', 'sidebarPlaylistsList', 'genreFilters', 'presetCoverPicker', 'queueList'].forEach(id => {
@@ -3183,12 +3219,12 @@
       clone.querySelectorAll('script').forEach(sc => {
         const src = sc.getAttribute('src') || '';
         const text = sc.textContent || '';
-        const isAppScript = sc.id === 'adminScript' || src.includes('cdn.tailwindcss.com') || src.includes('unpkg.com/lucide') || text.includes('tailwind.config') || text.includes('PUBLIC_LISTENER_ONLY');
+        const isAppScript = sc.id === 'adminScript' || src.includes('cdn.tailwindcss.com') || src.includes('lucide.min.js') || text.includes('tailwind.config') || text.includes('PUBLIC_LISTENER_ONLY');
         if (!isAppScript) sc.remove();
       });
       // Embed the icon library, the catalog and the playlist data so the file works offline
       const lucideSrc = await ensureLucideInline();
-      const cloneIcons = clone.querySelector('script[src*="unpkg.com/lucide"]');
+      const cloneIcons = clone.querySelector('script[data-lucide-lib], script[src*="lucide.min.js"]');
       if (cloneIcons && lucideSrc) {
         const inlineIcons = document.createElement('script');
         inlineIcons.textContent = lucideSrc;
