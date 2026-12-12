@@ -613,8 +613,8 @@
                 </button>
                 <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-dark-raised/90 hover:bg-slate-200 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" class="lucide lucide-upload w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
-                  <span>Import JSON</span>
-                  <input type="file" id="importCatalogInput" accept=".json,application/json" class="hidden">
+                  <span>Import JSON or backup</span>
+                  <input type="file" id="importCatalogInput" accept=".json,application/json" class="hidden" title="Choose catalog.json or a backup file from the backups folder">
                 </label>
               </div>
             </div>
@@ -3319,23 +3319,49 @@
       reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed && Array.isArray(parsed.tracks)) {
-            parsed.tracks = await Promise.all(parsed.tracks.map(async (t) => ({
+          // A backup file holds the studio state and the Various Artists state.
+          const isBackup = !!(parsed && parsed.state && Array.isArray(parsed.state.tracks));
+          const catalog = isBackup ? parsed.state : parsed;
+          if (catalog && Array.isArray(catalog.tracks) && catalog.tracks.length > 0) {
+            catalog.tracks = await Promise.all(catalog.tracks.map(async (t) => ({
               ...t,
               cover: await compressCoverDataUrl(t.cover)
             })));
-            state = parsed;
+            state = catalog;
             saveState();
+            let variousBack = false;
+            if (isBackup && parsed.variousState && Array.isArray(parsed.variousState.tracks)) {
+              const various = parsed.variousState;
+              various.tracks = await Promise.all(various.tracks.map(async (t) => ({
+                ...t,
+                cover: await compressCoverDataUrl(t.cover)
+              })));
+              variousState = various;
+              saveVariousState();
+              variousBack = true;
+            }
             renderAll();
-            showToast('Catalog imported & optimized!');
+            if (isBackup) {
+              let when = 'an unknown date';
+              if (parsed.savedAt && !isNaN(new Date(parsed.savedAt).getTime())) {
+                when = new Date(parsed.savedAt).toLocaleString();
+              }
+              showToast(`Backup restored from ${when}${variousBack ? ' with Various Artists' : ''}`);
+            } else {
+              showToast('Catalog imported & optimized!');
+            }
+          } else if (catalog && Array.isArray(catalog.tracks)) {
+            showToast('That file has no tracks, so nothing was changed');
           } else {
-            showToast('Invalid catalog JSON');
+            showToast(isBackup ? 'That backup has no track list' : 'Invalid catalog JSON');
           }
         } catch (err) {
-          showToast('Could not parse JSON file');
+          console.warn('import failed:', err && err.message);
+          showToast('Could not read that file');
         }
       };
       reader.readAsText(file);
+      e.target.value = '';
     });
     // First paint for the admin side. The main script runs before this block.
     renderPresetCovers();
