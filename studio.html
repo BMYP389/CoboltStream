@@ -306,7 +306,13 @@
                 <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Tracks</h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Music from featured and contributing artists.</p>
               </div>
-              <div id="variousGenreFilters" class="flex flex-wrap items-center gap-1.5"><button type="button" data-v-genre="All" class="v-genre-pill px-3 py-1 rounded-full text-xs font-semibold transition-colors bg-cobalt-600 text-white">All</button></div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <div id="variousGenreFilters" class="flex flex-wrap items-center gap-1.5"><button type="button" data-v-genre="All" class="v-genre-pill px-3 py-1 rounded-full text-xs font-semibold transition-colors bg-cobalt-600 text-white">All</button></div>
+                <div role="group" aria-label="Sort Various Artists tracks" class="inline-flex items-center rounded-full bg-slate-100 dark:bg-dark-raised border border-slate-200 dark:border-dark-line p-0.5">
+                  <button type="button" data-sort-various="newest" aria-pressed="true" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors">Newest</button>
+                  <button type="button" data-sort-various="name" aria-pressed="false" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors">Name</button>
+                </div>
+              </div>
             </div>
 
             <div class="hidden sm:grid grid-cols-12 gap-4 px-5 py-2.5 bg-slate-50 dark:bg-dark-raised/60 dark:bg-dark-raised/80 border-b border-slate-100 dark:border-dark-line dark:border-dark-line text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -1391,6 +1397,7 @@
 
     let albumSort = readSavedSort('cobaltstream_release_sort', 'newest');
     let trackSort = readSavedSort('cobaltstream_track_sort', 'newest');
+    let variousSort = readSavedSort('cobaltstream_various_sort', 'newest');
 
     document.querySelectorAll('[data-sort-releases]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1405,6 +1412,14 @@
         trackSort = btn.getAttribute('data-sort-tracks');
         saveSort('cobaltstream_track_sort', trackSort);
         renderTracks();
+      });
+    });
+
+    document.querySelectorAll('[data-sort-various]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        variousSort = btn.getAttribute('data-sort-various');
+        saveSort('cobaltstream_various_sort', variousSort);
+        renderVarious();
       });
     });
 
@@ -1857,6 +1872,7 @@
     }
 
     function renderVarious() {
+      setSortPills('data-sort-various', variousSort);
       const countEl = document.getElementById('variousTrackCount');
       if (countEl) countEl.textContent = `${variousState.tracks.length} track${variousState.tracks.length === 1 ? '' : 's'}`;
 
@@ -1882,6 +1898,12 @@
         const ms = !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q) || (t.album || '').toLowerCase().includes(q) || (t.genre || '').toLowerCase().includes(q);
         return mg && ms;
       });
+
+      if (variousSort === 'name') {
+        filtered.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' }));
+      } else {
+        filtered.sort((a, b) => trackCreatedAt(b) - trackCreatedAt(a));
+      }
 
       const list = document.getElementById('variousTracksList');
       const empty = document.getElementById('emptyVariousState');
