@@ -1644,7 +1644,7 @@
           <div data-track-id="${track.id}" class="track-row group grid grid-cols-12 gap-3 sm:gap-4 px-2 sm:px-3 py-2 items-center rounded-xl ${isCurrent ? 'is-current' : ''}">
             <!-- Index / Play Button -->
             <div class="col-span-2 sm:col-span-1 flex items-center justify-center">
-              <button type="button" data-action="play" data-id="${track.id}" title="Play ${escapeHtml(track.title)}" class="w-9 h-9 rounded-full flex items-center justify-center ${isCurrent ? 'text-cobalt-600 dark:text-cobalt-300' : 'text-slate-500 dark:text-slate-400'} transition-colors">
+              <button type="button" data-action="play" data-id="${track.id}" aria-label="Play ${escapeHtml(track.title)}" title="Play ${escapeHtml(track.title)}" class="w-9 h-9 rounded-full flex items-center justify-center ${isCurrent ? 'text-cobalt-600 dark:text-cobalt-300' : 'text-slate-500 dark:text-slate-400'} transition-colors">
                 ${playingThis
                   ? '<span class="flex items-end gap-0.5 h-3.5"><span class="eq-bar w-0.5 h-full bg-cobalt-600 dark:bg-cobalt-300 rounded-full"></span><span class="eq-bar w-0.5 h-full bg-cobalt-600 dark:bg-cobalt-300 rounded-full"></span><span class="eq-bar w-0.5 h-full bg-cobalt-600 dark:bg-cobalt-300 rounded-full"></span></span>'
                   : `<i data-lucide="play" class="w-4 h-4 fill-current ${isCurrent ? '' : 'hidden group-hover:block'}"></i><span class="text-sm font-medium tabular-nums ${isCurrent ? 'hidden' : 'group-hover:hidden'}">${idx + 1}</span>`
@@ -1668,14 +1668,14 @@
 
             <!-- Actions & Duration -->
             <div class="col-span-3 flex items-center justify-end gap-1">
-              <button type="button" data-action="like" data-id="${track.id}" title="Like" class="p-1.5 rounded-lg ${track.liked ? 'text-cobalt-600' : 'text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100'} transition">
+              <button type="button" data-action="like" data-id="${track.id}" aria-label="Like ${escapeHtml(track.title)}" title="Like" class="p-1.5 rounded-lg ${track.liked ? 'text-cobalt-600' : 'text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100'} transition">
                 <i data-lucide="heart" class="w-4 h-4 ${track.liked ? 'fill-current' : ''}"></i>
               </button>
-              <button type="button" data-action="share" data-id="${track.id}" title="Share track" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition"><i data-lucide="share-2" class="w-4 h-4"></i></button>
-              <button type="button" data-action="add-playlist" data-id="${track.id}" title="Add to playlist" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition">
+              <button type="button" data-action="share" data-id="${track.id}" aria-label="Share ${escapeHtml(track.title)}" title="Share track" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+              <button type="button" data-action="add-playlist" data-id="${track.id}" aria-label="Add ${escapeHtml(track.title)} to playlist" title="Add to playlist" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition">
                 <i data-lucide="list-plus" class="w-4 h-4"></i>
               </button>
-              ${artistMode && !PUBLIC_LISTENER_ONLY ? `<button type="button" data-action="edit" data-id="${track.id}" title="Edit track & URL" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
+              ${artistMode && !PUBLIC_LISTENER_ONLY ? `<button type="button" data-action="edit" data-id="${track.id}" aria-label="Edit ${escapeHtml(track.title)}" title="Edit track & URL" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
               <span class="text-xs text-slate-500 dark:text-slate-400 w-9 text-right tabular-nums">${formatTime(track.duration)}</span>
             </div>
           </div>
@@ -1991,7 +1991,7 @@
         return `
           <div data-track-id="${track.id}" class="track-row group grid grid-cols-12 gap-3 sm:gap-4 px-2 sm:px-3 py-2 items-center rounded-xl ${isCurrent ? 'is-current' : ''}">
             <div class="col-span-2 sm:col-span-1 flex items-center justify-center">
-              <button type="button" data-action="play" data-id="${track.id}" title="Play ${escapeHtml(track.title)}" class="w-9 h-9 rounded-full flex items-center justify-center ${isCurrent ? 'text-cobalt-600 dark:text-cobalt-300' : 'text-slate-500 dark:text-slate-400'} transition-colors">
+              <button type="button" data-action="play" data-id="${track.id}" aria-label="Play ${escapeHtml(track.title)}" title="Play ${escapeHtml(track.title)}" class="w-9 h-9 rounded-full flex items-center justify-center ${isCurrent ? 'text-cobalt-600 dark:text-cobalt-300' : 'text-slate-500 dark:text-slate-400'} transition-colors">
                 ${playingThis
                   ? '<span class="flex items-end gap-0.5 h-3.5"><span class="eq-bar w-0.5 h-full bg-cobalt-600 dark:bg-cobalt-300 rounded-full"></span><span class="eq-bar w-0.5 h-full bg-cobalt-600 dark:bg-cobalt-300 rounded-full"></span><span class="eq-bar w-0.5 h-full bg-cobalt-600 dark:bg-cobalt-300 rounded-full"></span></span>'
                   : `<i data-lucide="play" class="w-4 h-4 fill-current ${isCurrent ? '' : 'hidden group-hover:block'}"></i><span class="text-sm font-medium tabular-nums ${isCurrent ? 'hidden' : 'group-hover:hidden'}">${idx + 1}</span>`
@@ -2009,10 +2009,10 @@
               <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(track.album || 'Single')}</div>
             </div>
             <div class="col-span-3 flex items-center justify-end gap-1">
-              <button type="button" data-action="like" data-id="${track.id}" title="Like" class="p-1.5 rounded-lg ${track.liked ? 'text-cobalt-600' : 'text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100'} transition"><i data-lucide="heart" class="w-4 h-4 ${track.liked ? 'fill-current' : ''}"></i></button>
-              <button type="button" data-action="share" data-id="${track.id}" title="Share track" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition"><i data-lucide="share-2" class="w-4 h-4"></i></button>
-              <button type="button" data-action="add-playlist" data-id="${track.id}" title="Add to playlist" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition"><i data-lucide="list-plus" class="w-4 h-4"></i></button>
-              ${artistMode && !PUBLIC_LISTENER_ONLY ? `<button type="button" data-action="edit" data-id="${track.id}" title="Edit track & URL" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
+              <button type="button" data-action="like" data-id="${track.id}" aria-label="Like ${escapeHtml(track.title)}" title="Like" class="p-1.5 rounded-lg ${track.liked ? 'text-cobalt-600' : 'text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100'} transition"><i data-lucide="heart" class="w-4 h-4 ${track.liked ? 'fill-current' : ''}"></i></button>
+              <button type="button" data-action="share" data-id="${track.id}" aria-label="Share ${escapeHtml(track.title)}" title="Share track" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+              <button type="button" data-action="add-playlist" data-id="${track.id}" aria-label="Add ${escapeHtml(track.title)} to playlist" title="Add to playlist" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition"><i data-lucide="list-plus" class="w-4 h-4"></i></button>
+              ${artistMode && !PUBLIC_LISTENER_ONLY ? `<button type="button" data-action="edit" data-id="${track.id}" aria-label="Edit ${escapeHtml(track.title)}" title="Edit track & URL" class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-cobalt-600 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
               <span class="text-xs text-slate-500 dark:text-slate-400 w-9 text-right tabular-nums">${formatTime(track.duration)}</span>
             </div>
           </div>
