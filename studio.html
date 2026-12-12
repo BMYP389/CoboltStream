@@ -607,6 +607,10 @@
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
                   <span>Download catalog.json</span>
                 </button>
+                <button type="button" id="saveBackupBtn" title="Write a copy of your data into the backups folder" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 transition-colors disabled:opacity-60">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="save" class="lucide lucide-save w-4 h-4"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>
+                  <span>Save backup to folder</span>
+                </button>
                 <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-dark-raised/90 hover:bg-slate-200 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" class="lucide lucide-upload w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
                   <span>Import JSON</span>
@@ -3258,6 +3262,35 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('Downloaded Artist Studio (studio.html)');
+    });
+
+    // Write a second copy of the browser data into the project folder.
+    on('saveBackupBtn', 'click', async () => {
+      const btn = document.getElementById('saveBackupBtn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('__backup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            app: 'CoboltStream',
+            savedAt: new Date().toISOString(),
+            state,
+            variousState
+          })
+        });
+        const info = await res.json().catch(() => ({}));
+        if (!res.ok || !info.ok) throw new Error(info.error || ('HTTP ' + res.status));
+        showToast('Backup saved: ' + info.file);
+      } catch (err) {
+        console.warn('backup failed:', err && err.message);
+        const detail = err && err.message && err.message !== 'Failed to fetch'
+          ? err.message
+          : 'no answer from the studio server. Run npm run studio, then try again.';
+        showToast('Backup not saved: ' + detail);
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     on('exportCatalogBtn', 'click', async () => {

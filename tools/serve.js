@@ -7,6 +7,9 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
+const BACKUP_DIR = path.join(ROOT, 'backups');
+const MAX_BACKUP_BYTES = 25 * 1024 * 1024;
+const KEEP_BACKUPS = 20;
 const WANTED_PORT = Number(process.env.PORT);
 const START_PORT = Number.isInteger(WANTED_PORT) && WANTED_PORT > 0 ? WANTED_PORT : 4321;
 const OPEN_BROWSER = process.env.NO_OPEN !== '1';
@@ -34,6 +37,71 @@ function send(res, status, filePath) {
     'Cache-Control': 'no-store',
   });
   res.end(fs.readFileSync(filePath));
+}
+
+function json(res, status, body) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(body));
+}
+
+// Only the page on this machine may write a backup.
+function isLocalCaller(req) {
+  const host = String(req.headers.host || '');
+  if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)) return false;
+  const origin = req.headers.origin || req.headers.referer || '';
+  if (!origin) return true; // A tool such as curl sends no origin.
+  return /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(origin);
+}
+
+function pruneBackups() {
+  const files = fs.readdirSync(BACKUP_DIR).filter((name) => /^cobaltstream-backup-.*\.json$/.test(name)).sort();
+  for (const old of files.slice(0, Math.max(0, files.length - KEEP_BACKUPS))) {
+    try {
+      fs.unlinkSync(path.join(BACKUP_DIR, old));
+    } catch {
+      // A file that cannot be removed is not worth failing the backup over.
+    }
+  }
+}
+
+function saveBackup(req, res) {
+  if (!isLocalCaller(req)) return json(res, 403, { ok: false, error: 'this address may not write backups' });
+  const chunks = [];
+  let size = 0;
+  let tooBig = false;
+  req.on('data', (chunk) => {
+    if (tooBig) return; // Drop the rest, but still answer the page.
+    size += chunk.length;
+    if (size > MAX_BACKUP_BYTES) {
+      tooBig = true;
+      chunks.length = 0;
+      return;
+    }
+    chunks.push(chunk);
+  });
+  req.on('end', () => {
+    if (tooBig) return json(res, 413, { ok: false, error: 'the backup is larger than 25 MB' });
+    let data;
+    try {
+      data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    } catch {
+      return json(res, 400, { ok: false, error: 'the body is not JSON' });
+    }
+    try {
+      fs.mkdirSync(BACKUP_DIR, { recursive: true });
+      const stamp = new Date().toISOString().slice(0, 23).replace('T', '_').replace(/[:.]/g, '-');
+      const name = `cobaltstream-backup-${stamp}.json`;
+      const file = path.join(BACKUP_DIR, name);
+      const text = JSON.stringify(data, null, 2);
+      fs.writeFileSync(file, text);
+      fs.writeFileSync(path.join(BACKUP_DIR, 'latest.json'), text);
+      pruneBackups();
+      json(res, 200, { ok: true, file: `backups/${name}`, bytes: Buffer.byteLength(text) });
+    } catch (err) {
+      console.error('backup failed:', err.message);
+      json(res, 500, { ok: false, error: 'the file could not be written' });
+    }
+  });
 }
 
 function notFound(res) {
@@ -75,11 +143,18 @@ function openBrowser(target) {
 
 function listen(port, triesLeft) {
   const server = http.createServer((req, res) => {
+    const { pathname } = new URL(req.url, 'http://127.0.0.1');
+    if (pathname === '/__backup') {
+      if (req.method !== 'POST') {
+        res.writeHead(405, { Allow: 'POST' });
+        return res.end();
+      }
+      return saveBackup(req, res);
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.writeHead(405, { Allow: 'GET, HEAD' });
+      res.writeHead(405, { Allow: 'GET, HEAD, POST' });
       return res.end();
     }
-    const { pathname } = new URL(req.url, 'http://127.0.0.1');
     const file = resolveFile(pathname);
     if (!file) return notFound(res);
     try {
