@@ -77,6 +77,8 @@ const COPIES = [
   'robots.txt',
   'sitemap.xml',
   '404.html',
+  'manifest.webmanifest',
+  'sw.js',
   'catalog.json',
   'various-artists.json',
   'assets',
