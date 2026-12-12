@@ -21,13 +21,36 @@
   <meta name="twitter:description" content="Original electronic tracks, demos and releases. Stream the full catalog free on CoboltStream.">
   <meta name="twitter:image" content="https://bmyp389.github.io/CoboltStream/og-image.jpg">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#0B0B0F">
+  <meta id="themeColorMeta" name="theme-color">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Cobalt">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="catalog.json" as="fetch" crossorigin="anonymous">
   <link rel="stylesheet" href="assets/tailwind.css">
+  <script>
+    // Set the theme before the page paints, then read the page colour from the
+    // stylesheet, so the address bar colour never has a second copy here.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('cobaltstream_theme_v2'); } catch (e) {}
+      var dark;
+      if (saved === 'light') dark = false;
+      else if (saved === 'dark') dark = true;
+      else dark = !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+      if (dark) document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) {
+        var match = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(getComputedStyle(document.documentElement).backgroundColor || '');
+        if (match) {
+          meta.setAttribute('content', '#' + [match[1], match[2], match[3]].map(function (n) {
+            return ('0' + Number(n).toString(16)).slice(-2);
+          }).join(''));
+        }
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
@@ -2599,14 +2622,37 @@
     }
 
     let isDarkTheme = true;
+    let hasSavedTheme = false;
     try {
       const savedTheme = localStorage.getItem('cobaltstream_theme_v2');
-      if (savedTheme === 'light') isDarkTheme = false;
+      if (savedTheme === 'light') {
+        isDarkTheme = false;
+        hasSavedTheme = true;
+      } else if (savedTheme === 'dark') {
+        isDarkTheme = true;
+        hasSavedTheme = true;
+      }
     } catch (e) {}
+    if (!hasSavedTheme && window.matchMedia) {
+      // First visit: follow the light or dark setting of the phone or computer.
+      isDarkTheme = !window.matchMedia('(prefers-color-scheme: light)').matches;
+    }
 
-    function applyTheme(dark) {
+    // The address bar takes its colour from the page colour in the stylesheet.
+    function syncThemeColorMeta() {
+      const meta = document.getElementById('themeColorMeta');
+      if (!meta) return;
+      const bg = getComputedStyle(document.documentElement).backgroundColor || '';
+      const match = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(bg);
+      if (!match) return;
+      meta.setAttribute('content', '#' + [match[1], match[2], match[3]]
+        .map(n => Number(n).toString(16).padStart(2, '0')).join(''));
+    }
+
+    function applyTheme(dark, save) {
       isDarkTheme = !!dark;
       document.documentElement.classList.toggle('dark', isDarkTheme);
+      syncThemeColorMeta();
       const btn = document.getElementById('themeToggleBtn');
       const lbl = document.getElementById('themeToggleLabel');
       if (btn && lbl) {
@@ -2621,13 +2667,15 @@
         }
         if (window.lucide) lucide.createIcons();
       }
-      try {
-        localStorage.setItem('cobaltstream_theme_v2', isDarkTheme ? 'dark' : 'light');
-      } catch (e) {}
+      if (save !== false) {
+        try {
+          localStorage.setItem('cobaltstream_theme_v2', isDarkTheme ? 'dark' : 'light');
+        } catch (e) {}
+      }
     }
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      applyTheme(!isDarkTheme);
+      applyTheme(!isDarkTheme, true);
     });
 
     // ==================== CINEMA MODE & 60FPS VISUALIZER ====================
@@ -2799,7 +2847,7 @@
     });
 
     // ==================== INIT ====================
-    applyTheme(isDarkTheme);
+    applyTheme(isDarkTheme, false);
     // The stylesheet is only fetched when an export needs it (buildCleanExportHtml).
     if (PUBLIC_LISTENER_ONLY) switchView('home');
     renderAll();

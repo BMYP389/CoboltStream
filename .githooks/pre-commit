@@ -23,6 +23,14 @@ case "$changed" in
     ;;
 esac
 
+# Keep the install colours in the manifest equal to the page colour.
+case "$changed" in
+  *tailwind.config.js*)
+    node tools/build-manifest.js
+    git add manifest.webmanifest
+    ;;
+esac
+
 needs=0
 case "$changed" in
   *catalog.json*|*various-artists.json*)
