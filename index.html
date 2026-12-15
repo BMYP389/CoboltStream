@@ -2618,8 +2618,9 @@
       if (dialogOpen) return;
       const track = getCurrentTrack();
       if (!track) return;
-      const onControl = tag === 'BUTTON' || tag === 'A';
+      const onControl = tag === 'BUTTON' || tag === 'A' || (active && active.getAttribute('role') === 'button');
       if (e.key === ' ' || e.key === 'Spacebar') {
+        // A release card has its own Space action, so Space keeps only that action.
         if (onControl) return;
         e.preventDefault();
         document.getElementById('playPauseBtn').click();
